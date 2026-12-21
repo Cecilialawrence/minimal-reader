@@ -1,0 +1,5 @@
+Topic: v0.2-AI打标管线
+Time: 2026-12-17 16:15:36
+Workspace: E:\minimal-reader
+flutter analyze exit: 0
+flutter test exit: 0

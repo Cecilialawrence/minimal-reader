@@ -1,0 +1,155 @@
+Flutter assets will be downloaded from https://storage.flutter-io.cn. Make sure you trust this source!
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 111.0.0 (112.0.0 available)
+  analyzer 14.7.0 (14.8.0 available)
+  build_runner 2.17.1 (2.17.2 available)
+  built_collection 5.1.2 (6.0.0 available)
+  built_value 8.13.0 (8.13.1 available)
+  cli_util 0.6.0 (0.6.2 available)
+  cupertino_ui 1.1.6 (1.1.8 available)
+  drift 2.35.4 (2.36.0 available)
+  drift_dev 2.35.3 (2.36.0 available)
+  flutter_lints 4.0.0 (6.0.0 available)
+  http_parser 4.1.2 (4.1.3 available)
+  jni 1.1.2 (1.2.1 available)
+  jni_flutter 1.0.4+1 (1.1.0 available)
+  lints 4.0.0 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.11.0 (1.14.0 available)
+  sqlite3 3.9.1 (3.9.3 available)
+  sqlparser 0.45.1 (0.46.0 available)
+  test_api 0.7.14 (0.7.16 available)
+Got dependencies!
+19 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading E:/minimal-reader/test/encoding_detector_test.dart
+00:00 +0: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector UTF-8 中文应识别为 utf-8 且无损
+00:00 +1: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector UTF-8 BOM 必须剥离，否则首字符变脏
+00:00 +2: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector GBK 文件应识别为 gb18030 并正确解码
+00:00 +3: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector GBK 文件夹杂单个损坏字节时不应退回 UTF-8 导致全书乱码
+00:00 +4: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector BIG5 繁体中文应识别为 big5 并正确解码
+00:00 +5: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector 短文件末尾含非法 UTF-8 字节不应被误判为合法 UTF-8
+00:00 +6: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector UTF-16LE BOM 正确解码且计算 commonRatio
+00:00 +7: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector UTF-16BE BOM 强制解码也必须剥离 BOM
+00:00 +8: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector 空文件返回 uncertain
+00:00 +9: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector 强制指定编码跳过检测（含 big5 与 gb18030）
+00:00 +10: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector 字符偏移转字节偏移（中英混排 + 代理对）
+00:00 +11: loading E:/minimal-reader/test/chapter_splitter_test.dart
+00:00 +11: E:/minimal-reader/test/chapter_splitter_test.dart: ChapterSplitter 标准章节格式应被正确切分
+00:00 +12: E:/minimal-reader/test/chapter_splitter_test.dart: ChapterSplitter 无章节标题时降级为定长切分而不是失败
+00:00 +13: E:/minimal-reader/test/chapter_splitter_test.dart: ChapterSplitter 正文中出现“第三章”不构成章节（行首锚定）
+00:00 +14: E:/minimal-reader/test/chapter_splitter_test.dart: ChapterSplitter 空文本不崩溃
+00:00 +15: E:/minimal-reader/test/chapter_splitter_test.dart: ChapterSplitter 孤立短章合并到上一章而不静默丢弃，连续目录行（≥3）则跳过
+00:00 +16: loading E:/minimal-reader/test/text_cleaner_test.dart
+00:01 +16: E:/minimal-reader/test/text_cleaner_test.dart: TextCleaner 清除下载站水印与网址行
+00:01 +17: E:/minimal-reader/test/text_cleaner_test.dart: TextCleaner 保留正常正文段落（不误杀「孙尚香」等正常人名，且去除 CRLF）
+00:01 +18: E:/minimal-reader/test/text_cleaner_test.dart: TextCleaner 三段采样：短文本只取开头
+00:01 +19: E:/minimal-reader/test/text_cleaner_test.dart: TextCleaner 三段采样：长文本取首/30%/70%
+00:01 +20: loading E:/minimal-reader/test/database_test.dart
+00:02 +20: E:/minimal-reader/test/database_test.dart: 书库基础 插入书籍并可读回
+00:02 +21: E:/minimal-reader/test/database_test.dart: 书库基础 章节与书籍级联删除
+00:02 +22: E:/minimal-reader/test/database_test.dart: 标签与筛选 包含 + 排除组合筛选
+00:02 +23: E:/minimal-reader/test/database_test.dart: 标签与筛选 手动来源优先级可查询
+00:02 +24: E:/minimal-reader/test/database_test.dart: 阅读进度 双锚点存取，重复保存不产生多行
+00:02 +25: E:/minimal-reader/test/database_test.dart: 打标队列 可按状态取出待处理任务
+00:02 +26: E:/minimal-reader/test/database_test.dart: schema v2 → v3 迁移 合并旧版中文 layer 与现有英文 layer 标签，保留关联且补齐二级索引
+00:02 +27: loading E:/minimal-reader/test/widget_test.dart
+00:04 +27: E:/minimal-reader/test/widget_test.dart: 书库页能构建并显示空态
+00:05 +28: loading E:/minimal-reader/test/import_test.dart
+00:07 +28: E:/minimal-reader/test/import_test.dart: 导入 UTF-8：书籍与章节入库，indexVersion=2，char 与 byte 区间均准确
+00:07 +29: E:/minimal-reader/test/import_test.dart: 含 BOM + 水印行 + CRLF 的文件：byteStart/byteEnd 指向真实源文件位置且可按章懒加载
+00:07 +30: E:/minimal-reader/test/import_test.dart: 同一内容换文件名再导入：书库仅显示 1 本，写入 duplicate_links，且复扫不重读重复文件
+00:07 +31: E:/minimal-reader/test/import_test.dart: 不同水印但清洗后正文一致：不自动合并，写入待确认 duplicate_links(confirmed=0)
+00:07 +32: E:/minimal-reader/test/import_test.dart: 增量扫描：标识+大小+修改时间不变 → unchanged，且完全不读文件
+00:07 +33: E:/minimal-reader/test/import_test.dart: 文件 mtime 变化但内容未变 → 判 duplicate 且刷新 mtime，再扫即 unchanged
+00:07 +34: E:/minimal-reader/test/import_test.dart: 同路径文件被原地修改（内容变化）→ 原地更新而非新建重复书
+00:07 +35: E:/minimal-reader/test/import_test.dart: GB18030 文件：字节区间按 GBK 真实编码换算，且可直接按字节切片解码
+00:07 +36: E:/minimal-reader/test/import_test.dart: 非 txt 文件 → unsupported，且不影响同批其他文件
+00:07 +37: E:/minimal-reader/test/import_test.dart: 空文件与纯空白文件 → 必须判 failed 且不入库，同时不打断整批（AC-07）
+00:07 +38: E:/minimal-reader/test/import_test.dart: 文件名解析（真实样本） 站点水印 + 书名号 + 作者 + 站点方括号
+00:07 +39: E:/minimal-reader/test/import_test.dart: 文件名解析（真实样本） 书名号 + 进度标注 + 作者
+00:07 +40: E:/minimal-reader/test/import_test.dart: 文件名解析（真实样本） 无作者：书名里的标点不能被误删
+00:07 +41: E:/minimal-reader/test/import_test.dart: 文件名解析（真实样本） 纯标题：感叹号结尾保持原样
+00:07 +42: loading E:/minimal-reader/test/paginator_test.dart
+00:08 +42: E:/minimal-reader/test/paginator_test.dart: Paginator 切页不丢字、不重叠、覆盖全文
+00:08 +43: E:/minimal-reader/test/paginator_test.dart: Paginator 可用高度小于一行：每页推进一个字符，不死循环
+00:08 +44: E:/minimal-reader/test/paginator_test.dart: Paginator 空文本返回单页空区间
+00:08 +45: E:/minimal-reader/test/paginator_test.dart: Paginator 长文本每页实际高度都不超过可用高度
+00:08 +46: E:/minimal-reader/test/paginator_test.dart: Paginator 页区间互不重叠
+00:08 +47: E:/minimal-reader/test/paginator_test.dart: Paginator 不在 UTF-16 代理对中间切断（emoji）
+00:08 +48: E:/minimal-reader/test/paginator_test.dart: ReadingPosition.resolveChapterIndex 索引与标题一致时直接返回
+00:08 +49: E:/minimal-reader/test/paginator_test.dart: ReadingPosition.resolveChapterIndex 分章偏移时按标题找回最近章节
+00:08 +50: E:/minimal-reader/test/paginator_test.dart: ReadingPosition.resolveChapterIndex 标题不存在时夹紧回落
+00:08 +51: E:/minimal-reader/test/paginator_test.dart: ReadingPosition.pageOfOffset 每个偏移落在正确的页
+00:08 +52: E:/minimal-reader/test/paginator_test.dart: ReadingPosition.pageOfOffset 越界不抛异常
+00:08 +53: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 抽取的指纹不含空白
+00:08 +54: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 指纹能在原文里重新定位（忽略空白）
+00:08 +55: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 偏移处内容对得上指纹时优先用偏移（即使指纹在文中重复出现）
+00:08 +56: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 指纹失效时回落到原偏移
+00:08 +57: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 越界偏移被夹紧而不是崩溃
+00:08 +58: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 空章节不崩溃
+00:08 +59: loading E:/minimal-reader/test/reader_page_test.dart
+00:10 +59: E:/minimal-reader/test/reader_page_test.dart: 打开阅读页：显示书名、页码与工具栏
+00:11 +60: E:/minimal-reader/test/reader_page_test.dart: 默认全屏沉浸：不显示工具栏，点中部呼出，再点收起
+00:11 +61: E:/minimal-reader/test/reader_page_test.dart: 三区点击：点右侧翻下一页，点左侧翻回上一页
+00:11 +62: E:/minimal-reader/test/reader_page_test.dart: 翻到章末自动进入下一章
+00:12 +63: E:/minimal-reader/test/reader_page_test.dart: 滑动翻页后进度落盘，重开回到同一页
+00:12 +64: E:/minimal-reader/test/reader_page_test.dart: 目录跳转：选第 3 章 → 标题与页码同步
+00:12 +65: E:/minimal-reader/test/reader_page_test.dart: 改字号：页数增加，重排后位置不跳回开头（严格漂移断言）
+00:13 +66: E:/minimal-reader/test/reader_page_test.dart: 上下滚动模式正常退出（dispose）不能把进度归零（P0 回归）
+00:13 +67: E:/minimal-reader/test/reader_page_test.dart: 双锚点恢复：chapterIdx 偏移时按 anchorChapterTitle 定位回正确章节
+00:13 +68: E:/minimal-reader/test/reader_page_test.dart: 设置面板可手动切换编码并持久化到数据库（F3）
+00:13 +69: E:/minimal-reader/test/reader_page_test.dart: 字号设置持久化：写入 Settings 表且重开后保持更大页数
+00:14 +70: E:/minimal-reader/test/reader_page_test.dart: loadBookText：真实文件解码 + 清洗后可读（走真实 IO 与 isolate）
+00:14 +71: loading E:/minimal-reader/test/reader_settings_test.dart
+00:14 +71: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 序列化 默认值可以往返
+00:14 +72: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 序列化 坏数据回落默认值，不抛异常
+00:14 +73: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 序列化 越界值被夹紧
+00:14 +74: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 序列化 空 map 用默认值
+00:14 +75: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 步进 字号在边界内夹紧
+00:14 +76: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 步进 行距累加不产生浮点噪音
+00:14 +77: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 步进 翻页方式可往返，非法值回落左右翻页
+00:14 +78: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 步进 切主题不影响排版参数
+00:14 +79: loading E:/minimal-reader/test/book_filter_test.dart
+00:15 +79: E:/minimal-reader/test/book_filter_test.dart: 无筛选返回全部主记录（不含重复副本）
+00:15 +80: E:/minimal-reader/test/book_filter_test.dart: 包含单个标签
+00:15 +81: E:/minimal-reader/test/book_filter_test.dart: 包含多选是 AND：必须同时具备
+00:15 +82: E:/minimal-reader/test/book_filter_test.dart: 排除多选是 OR：命中任一即排除
+00:15 +83: E:/minimal-reader/test/book_filter_test.dart: PRD 场景：包含升级流、排除系统流（同时具备两者的 E 必须被排除）
+00:15 +84: E:/minimal-reader/test/book_filter_test.dart: 仅看未归类只返回无任何标签的书
+00:15 +85: E:/minimal-reader/test/book_filter_test.dart: 未知标签 id 不影响结果
+00:15 +86: E:/minimal-reader/test/book_filter_test.dart: toggleInclude / toggleExclude 与 onlyUncategorized 自动互斥
+00:15 +87: E:/minimal-reader/test/book_filter_test.dart: 数据库级搜索支持分页且不区分大小写，突破首屏截断
+00:15 +88: E:/minimal-reader/test/book_filter_test.dart: tagNamesOf 合并正式标签与自由标签并去重
+00:15 +89: loading E:/minimal-reader/test/tag_service_test.dart
+00:16 +89: E:/minimal-reader/test/tag_service_test.dart: 新建标签：同名同层幂等
+00:16 +90: E:/minimal-reader/test/tag_service_test.dart: 标签名前后空白被裁掉，空名抛错
+00:16 +91: E:/minimal-reader/test/tag_service_test.dart: 打标与取消都幂等
+00:16 +92: E:/minimal-reader/test/tag_service_test.dart: tagNamesByBook 合并正式标签与自由标签
+00:16 +93: E:/minimal-reader/test/tag_service_test.dart: 打标带 manual 来源与置信度 1.0
+00:16 +94: loading E:/minimal-reader/test/library_page_test.dart
+00:17 +94: E:/minimal-reader/test/library_page_test.dart: 长按书打开打标面板，点标签写入数据库
+00:18 +95: E:/minimal-reader/test/library_page_test.dart: 打标面板可新建标签并自动打上（默认英文层 genre）
+00:19 +96: E:/minimal-reader/test/library_page_test.dart: 筛选：包含标签后只显示匹配的书
+00:19 +97: E:/minimal-reader/test/library_page_test.dart: 筛选：排除标签后隐藏命中的书
+00:19 +98: E:/minimal-reader/test/library_page_test.dart: 筛选：仅看未归类只显示无标签的书（F12）
+00:19 +99: E:/minimal-reader/test/library_page_test.dart: 筛选无结果时给出清除入口
+00:20 +100: E:/minimal-reader/test/library_page_test.dart: 随机挑一本：从当前结果打开阅读页
+00:20 +101: E:/minimal-reader/test/library_page_test.dart: 空书库时随机按钮不可用
+00:20 +102: E:/minimal-reader/test/library_page_test.dart: 顶部显示最近阅读「继续阅读」卡片
+00:20 +103: loading E:/minimal-reader/test/tag_seed_test.dart
+00:21 +103: E:/minimal-reader/test/tag_seed_test.dart: 首次启动写入种子标签（英文层级），第二次不再重复写
+00:21 +104: E:/minimal-reader/test/tag_seed_test.dart: VocabLoader 幂等加载冻结词表 net-novel.zh.json v1.4（60 项）
+00:21 +105: loading E:/minimal-reader/test/random_book_picker_test.dart
+00:22 +105: E:/minimal-reader/test/random_book_picker_test.dart: 结果集为空返回 null
+00:22 +106: E:/minimal-reader/test/random_book_picker_test.dart: 只有一本时永远返回它
+00:22 +107: E:/minimal-reader/test/random_book_picker_test.dart: 一轮内不重复（AC-18：连续 10 次不重复）
+00:22 +108: E:/minimal-reader/test/random_book_picker_test.dart: 连续两轮之间不会连抽同一本
+00:22 +109: E:/minimal-reader/test/random_book_picker_test.dart: 结果集变化后，只在当前集合里抽
+00:22 +110: loading E:/minimal-reader/test/book_service_test.dart
+00:22 +110: E:/minimal-reader/test/book_service_test.dart: 移出书库级联删除章节/标签/进度/自由标签/去重链接
+00:23 +111: E:/minimal-reader/test/book_service_test.dart: filterByQuery 按书名与作者过滤，不区分英文大小写
+00:23 +112: E:/minimal-reader/test/book_service_test.dart: 搜索：按书名过滤列表（走数据库防抖查询）
+00:24 +113: E:/minimal-reader/test/book_service_test.dart: 移出书库：二次确认后列表移除记录
+00:24 +114: All tests passed!

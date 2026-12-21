@@ -1,0 +1,220 @@
+Flutter assets will be downloaded from https://storage.flutter-io.cn. Make sure you trust this source!
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 111.0.0 (112.0.0 available)
+  analyzer 14.7.0 (14.8.0 available)
+  build_runner 2.17.1 (2.17.2 available)
+  built_collection 5.1.2 (6.0.0 available)
+  built_value 8.13.0 (8.13.1 available)
+  cli_util 0.6.0 (0.6.2 available)
+  cupertino_ui 1.1.6 (1.1.8 available)
+  drift 2.35.4 (2.36.0 available)
+  drift_dev 2.35.3 (2.36.0 available)
+  flutter_lints 4.0.0 (6.0.0 available)
+  http_parser 4.1.2 (4.1.3 available)
+  jni 1.1.2 (1.3.0 available)
+  jni_flutter 1.0.4+1 (1.1.1 available)
+  jni_util 1.0.0 (1.0.1 available)
+  lints 4.0.0 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.11.0 (1.14.0 available)
+  native_toolchain_c 0.19.6 (0.19.7 available)
+  path_provider 2.1.6 (2.1.7 available)
+  path_provider_android 2.3.1 (2.3.2 available)
+  path_provider_foundation 2.6.0 (2.6.1 available)
+  path_provider_linux 2.2.2 (2.2.3 available)
+  path_provider_windows 2.3.0 (2.3.1 available)
+  sqlite3 3.9.1 (3.9.3 available)
+  sqlparser 0.45.1 (0.46.0 available)
+  test_api 0.7.14 (0.7.16 available)
+Got dependencies!
+26 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading E:/minimal-reader/test/encoding_detector_test.dart
+00:00 +0: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector UTF-8 中文应识别为 utf-8 且无损
+00:00 +1: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector UTF-8 BOM 必须剥离，否则首字符变脏
+00:00 +2: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector GBK 文件应识别为 gb18030 并正确解码
+00:00 +3: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector GBK 文件夹杂单个损坏字节时不应退回 UTF-8 导致全书乱码
+00:00 +4: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector BIG5 繁体中文应识别为 big5 并正确解码
+00:00 +5: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector 短文件末尾含非法 UTF-8 字节不应被误判为合法 UTF-8
+00:00 +6: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector UTF-16LE BOM 正确解码且计算 commonRatio
+00:00 +7: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector UTF-16BE BOM 强制解码也必须剥离 BOM
+00:00 +8: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector 空文件返回 uncertain
+00:00 +9: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector 强制指定编码跳过检测（含 big5 与 gb18030）
+00:00 +10: E:/minimal-reader/test/encoding_detector_test.dart: EncodingDetector 字符偏移转字节偏移（中英混排 + 代理对）
+00:00 +11: loading E:/minimal-reader/test/chapter_splitter_test.dart
+00:00 +11: E:/minimal-reader/test/chapter_splitter_test.dart: ChapterSplitter 标准章节格式应被正确切分
+00:00 +12: E:/minimal-reader/test/chapter_splitter_test.dart: ChapterSplitter 无章节标题时降级为定长切分而不是失败
+00:00 +13: E:/minimal-reader/test/chapter_splitter_test.dart: ChapterSplitter 正文中出现“第三章”不构成章节（行首锚定）
+00:00 +14: E:/minimal-reader/test/chapter_splitter_test.dart: ChapterSplitter 空文本不崩溃
+00:00 +15: E:/minimal-reader/test/chapter_splitter_test.dart: ChapterSplitter 孤立短章合并到上一章而不静默丢弃，连续目录行（≥3）则跳过
+00:00 +16: loading E:/minimal-reader/test/text_cleaner_test.dart
+00:00 +16: E:/minimal-reader/test/text_cleaner_test.dart: TextCleaner 清除下载站水印与网址行
+00:00 +17: E:/minimal-reader/test/text_cleaner_test.dart: TextCleaner 保留正常正文段落（不误杀「孙尚香」等正常人名，且去除 CRLF）
+00:00 +18: E:/minimal-reader/test/text_cleaner_test.dart: TextCleaner 三段采样：短文本只取开头
+00:00 +19: E:/minimal-reader/test/text_cleaner_test.dart: TextCleaner 三段采样：长文本取首/30%/70%
+00:00 +20: loading E:/minimal-reader/test/database_test.dart
+00:01 +20: E:/minimal-reader/test/database_test.dart: 书库基础 插入书籍并可读回
+00:01 +21: E:/minimal-reader/test/database_test.dart: 书库基础 章节与书籍级联删除
+00:01 +22: E:/minimal-reader/test/database_test.dart: 标签与筛选 包含 + 排除组合筛选
+00:01 +23: E:/minimal-reader/test/database_test.dart: 标签与筛选 手动来源优先级可查询
+00:01 +24: E:/minimal-reader/test/database_test.dart: 阅读进度 双锚点存取，重复保存不产生多行
+00:01 +25: E:/minimal-reader/test/database_test.dart: 打标队列 可按状态取出待处理任务
+00:01 +26: E:/minimal-reader/test/database_test.dart: schema v2 → v4 与 v3 → v4 迁移 v2 跨版本升级至 v4：合并旧版中文 layer、保留关联并补齐 v4 列与索引
+00:01 +27: E:/minimal-reader/test/database_test.dart: schema v2 → v4 与 v3 → v4 迁移 v3 升级至 v4：新增打标元数据列与 idx_books_tag_review_pending 索引
+00:01 +28: loading E:/minimal-reader/test/widget_test.dart
+00:02 +28: E:/minimal-reader/test/widget_test.dart: 书库页能构建并显示空态
+00:02 +29: loading E:/minimal-reader/test/import_test.dart
+00:03 +29: E:/minimal-reader/test/import_test.dart: 导入 UTF-8：书籍与章节入库，indexVersion=2，char 与 byte 区间均准确
+00:03 +30: E:/minimal-reader/test/import_test.dart: 含 BOM + 水印行 + CRLF 的文件：byteStart/byteEnd 指向真实源文件位置且可按章懒加载
+00:03 +31: E:/minimal-reader/test/import_test.dart: 同一内容换文件名再导入：书库仅显示 1 本，写入 duplicate_links，且复扫不重读重复文件
+00:03 +32: E:/minimal-reader/test/import_test.dart: 不同水印但清洗后正文一致：不自动合并，写入待确认 duplicate_links(confirmed=0)
+00:03 +33: E:/minimal-reader/test/import_test.dart: 增量扫描：标识+大小+修改时间不变 → unchanged，且完全不读文件
+00:03 +34: E:/minimal-reader/test/import_test.dart: 文件 mtime 变化但内容未变 → 判 duplicate 且刷新 mtime，再扫即 unchanged
+00:03 +35: E:/minimal-reader/test/import_test.dart: 同路径文件被原地修改（内容变化）→ 原地更新而非新建重复书
+00:03 +36: E:/minimal-reader/test/import_test.dart: GB18030 文件：字节区间按 GBK 真实编码换算，且可直接按字节切片解码
+00:03 +37: E:/minimal-reader/test/import_test.dart: 非 txt 文件 → unsupported，且不影响同批其他文件
+00:03 +38: E:/minimal-reader/test/import_test.dart: 空文件与纯空白文件 → 必须判 failed 且不入库，同时不打断整批（AC-07）
+00:03 +39: E:/minimal-reader/test/import_test.dart: 文件名解析（真实样本） 站点水印 + 书名号 + 作者 + 站点方括号
+00:03 +40: E:/minimal-reader/test/import_test.dart: 文件名解析（真实样本） 书名号 + 进度标注 + 作者
+00:03 +41: E:/minimal-reader/test/import_test.dart: 文件名解析（真实样本） 无作者：书名里的标点不能被误删
+00:03 +42: E:/minimal-reader/test/import_test.dart: 文件名解析（真实样本） 纯标题：感叹号结尾保持原样
+00:03 +43: loading E:/minimal-reader/test/paginator_test.dart
+00:04 +43: E:/minimal-reader/test/paginator_test.dart: Paginator 切页不丢字、不重叠、覆盖全文
+00:04 +44: E:/minimal-reader/test/paginator_test.dart: Paginator 可用高度小于一行：每页推进一个字符，不死循环
+00:04 +45: E:/minimal-reader/test/paginator_test.dart: Paginator 空文本返回单页空区间
+00:04 +46: E:/minimal-reader/test/paginator_test.dart: Paginator 长文本每页实际高度都不超过可用高度
+00:04 +47: E:/minimal-reader/test/paginator_test.dart: Paginator 页区间互不重叠
+00:04 +48: E:/minimal-reader/test/paginator_test.dart: Paginator 不在 UTF-16 代理对中间切断（emoji）
+00:04 +49: E:/minimal-reader/test/paginator_test.dart: ReadingPosition.resolveChapterIndex 索引与标题一致时直接返回
+00:04 +50: E:/minimal-reader/test/paginator_test.dart: ReadingPosition.resolveChapterIndex 分章偏移时按标题找回最近章节
+00:04 +51: E:/minimal-reader/test/paginator_test.dart: ReadingPosition.resolveChapterIndex 标题不存在时夹紧回落
+00:04 +52: E:/minimal-reader/test/paginator_test.dart: ReadingPosition.pageOfOffset 每个偏移落在正确的页
+00:04 +53: E:/minimal-reader/test/paginator_test.dart: ReadingPosition.pageOfOffset 越界不抛异常
+00:04 +54: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 抽取的指纹不含空白
+00:04 +55: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 指纹能在原文里重新定位（忽略空白）
+00:04 +56: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 偏移处内容对得上指纹时优先用偏移（即使指纹在文中重复出现）
+00:04 +57: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 指纹失效时回落到原偏移
+00:04 +58: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 越界偏移被夹紧而不是崩溃
+00:04 +59: E:/minimal-reader/test/paginator_test.dart: ReadingPosition 锚点 空章节不崩溃
+00:04 +60: loading E:/minimal-reader/test/reader_page_test.dart
+00:04 +60: E:/minimal-reader/test/reader_page_test.dart: 打开阅读页：显示书名、页码与工具栏
+00:05 +61: E:/minimal-reader/test/reader_page_test.dart: 默认全屏沉浸：不显示工具栏，点中部呼出，再点收起
+00:05 +62: E:/minimal-reader/test/reader_page_test.dart: 三区点击：点右侧翻下一页，点左侧翻回上一页
+00:05 +63: E:/minimal-reader/test/reader_page_test.dart: 翻到章末自动进入下一章
+00:06 +64: E:/minimal-reader/test/reader_page_test.dart: 分页模式：章末左滑自动进入下一章，章首右滑自动回到上一章末尾
+00:06 +65: E:/minimal-reader/test/reader_page_test.dart: 上下滚动模式：章末继续上滑自动进下一章，章首下拉自动回上一章末尾
+00:06 +66: E:/minimal-reader/test/reader_page_test.dart: 滑动翻页后进度落盘，重开回到同一页
+00:06 +67: E:/minimal-reader/test/reader_page_test.dart: 目录跳转：选第 3 章 → 标题与页码同步
+00:06 +68: E:/minimal-reader/test/reader_page_test.dart: 改字号：页数增加，重排后位置不跳回开头（严格漂移断言）
+00:07 +69: E:/minimal-reader/test/reader_page_test.dart: 上下滚动模式正常退出（dispose）不能把进度归零（P0 回归）
+00:07 +70: E:/minimal-reader/test/reader_page_test.dart: 双锚点恢复：chapterIdx 偏移时按 anchorChapterTitle 定位回正确章节
+00:07 +71: E:/minimal-reader/test/reader_page_test.dart: 设置面板可手动切换编码并持久化到数据库（F3）
+00:07 +72: E:/minimal-reader/test/reader_page_test.dart: 字号设置持久化：写入 Settings 表且重开后保持更大页数
+00:07 +73: E:/minimal-reader/test/reader_page_test.dart: loadBookText：真实文件解码 + 清洗后可读（走真实 IO 与 isolate）
+00:07 +74: loading E:/minimal-reader/test/reader_settings_test.dart
+00:08 +74: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 序列化 默认值可以往返
+00:08 +75: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 序列化 坏数据回落默认值，不抛异常
+00:08 +76: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 序列化 越界值被夹紧
+00:08 +77: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 序列化 空 map 用默认值
+00:08 +78: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 步进 字号在边界内夹紧
+00:08 +79: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 步进 行距累加不产生浮点噪音
+00:08 +80: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 步进 翻页方式可往返，非法值回落左右翻页
+00:08 +81: E:/minimal-reader/test/reader_settings_test.dart: ReaderSettings 步进 切主题不影响排版参数
+00:08 +82: loading E:/minimal-reader/test/book_filter_test.dart
+00:08 +82: E:/minimal-reader/test/book_filter_test.dart: 无筛选返回全部主记录（不含重复副本）
+00:08 +83: E:/minimal-reader/test/book_filter_test.dart: 包含单个标签
+00:08 +84: E:/minimal-reader/test/book_filter_test.dart: 包含多选是 AND：必须同时具备
+00:08 +85: E:/minimal-reader/test/book_filter_test.dart: 排除多选是 OR：命中任一即排除
+00:08 +86: E:/minimal-reader/test/book_filter_test.dart: PRD 场景：包含升级流、排除系统流（同时具备两者的 E 必须被排除）
+00:08 +87: E:/minimal-reader/test/book_filter_test.dart: 仅看未归类只返回无任何标签的书
+00:08 +88: E:/minimal-reader/test/book_filter_test.dart: 未知标签 id 不影响结果
+00:08 +89: E:/minimal-reader/test/book_filter_test.dart: toggleInclude / toggleExclude 与 onlyUncategorized 自动互斥
+00:08 +90: E:/minimal-reader/test/book_filter_test.dart: 数据库级搜索支持分页且不区分大小写，突破首屏截断
+00:08 +91: E:/minimal-reader/test/book_filter_test.dart: tagNamesOf 合并正式标签与自由标签并去重
+00:08 +92: E:/minimal-reader/test/book_filter_test.dart: onlyPendingReview 筛选、与未归类互斥，以及自由标签搜索
+00:09 +93: loading E:/minimal-reader/test/tag_service_test.dart
+00:09 +93: E:/minimal-reader/test/tag_service_test.dart: 新建标签：同名同层幂等
+00:09 +94: E:/minimal-reader/test/tag_service_test.dart: 标签名前后空白被裁掉，空名抛错
+00:09 +95: E:/minimal-reader/test/tag_service_test.dart: 打标与取消都幂等
+00:09 +96: E:/minimal-reader/test/tag_service_test.dart: tagNamesByBook 合并正式标签与自由标签
+00:09 +97: E:/minimal-reader/test/tag_service_test.dart: 打标带 manual 来源与置信度 1.0
+00:09 +98: loading E:/minimal-reader/test/library_page_test.dart
+00:10 +98: E:/minimal-reader/test/library_page_test.dart: 长按书打开打标面板，点标签写入数据库
+00:11 +99: E:/minimal-reader/test/library_page_test.dart: 打标面板可新建标签并自动打上（默认英文层 genre）
+00:11 +100: E:/minimal-reader/test/library_page_test.dart: 筛选：包含标签后只显示匹配的书
+00:11 +101: E:/minimal-reader/test/library_page_test.dart: 筛选：排除标签后隐藏命中的书
+00:11 +102: E:/minimal-reader/test/library_page_test.dart: 筛选：仅看未归类只显示无标签的书（F12）
+00:11 +103: E:/minimal-reader/test/library_page_test.dart: 筛选无结果时给出清除入口
+00:11 +104: E:/minimal-reader/test/library_page_test.dart: 随机挑一本：从当前结果打开阅读页
+00:11 +105: E:/minimal-reader/test/library_page_test.dart: 空书库时随机按钮不可用
+00:12 +106: E:/minimal-reader/test/library_page_test.dart: 顶部显示最近阅读「继续阅读」卡片
+00:12 +107: loading E:/minimal-reader/test/tag_seed_test.dart
+00:12 +107: E:/minimal-reader/test/tag_seed_test.dart: 首次启动写入种子标签（英文层级），第二次不再重复写
+00:12 +108: E:/minimal-reader/test/tag_seed_test.dart: VocabLoader 幂等加载冻结词表 net-novel.zh.json v1.4（60 项）
+00:12 +109: E:/minimal-reader/test/tag_seed_test.dart: VocabLoader.parse 完整解析 v1.4 层级映射、编号、特征词与规则
+00:12 +110: loading E:/minimal-reader/test/random_book_picker_test.dart
+00:13 +110: E:/minimal-reader/test/random_book_picker_test.dart: 结果集为空返回 null
+00:13 +111: E:/minimal-reader/test/random_book_picker_test.dart: 只有一本时永远返回它
+00:13 +112: E:/minimal-reader/test/random_book_picker_test.dart: 一轮内不重复（AC-18：连续 10 次不重复）
+00:13 +113: E:/minimal-reader/test/random_book_picker_test.dart: 连续两轮之间不会连抽同一本
+00:13 +114: E:/minimal-reader/test/random_book_picker_test.dart: 结果集变化后，只在当前集合里抽
+00:13 +115: loading E:/minimal-reader/test/book_service_test.dart
+00:13 +115: E:/minimal-reader/test/book_service_test.dart: 移出书库级联删除章节/标签/进度/自由标签/去重链接
+00:13 +116: E:/minimal-reader/test/book_service_test.dart: filterByQuery 按书名与作者过滤，不区分英文大小写
+00:13 +117: E:/minimal-reader/test/book_service_test.dart: 搜索：按书名过滤列表（走数据库防抖查询）
+00:14 +118: E:/minimal-reader/test/book_service_test.dart: 移出书库：二次确认后列表移除记录
+00:14 +119: loading E:/minimal-reader/test/tagging_test.dart
+00:15 +119: E:/minimal-reader/test/tagging_test.dart: (setUpAll)
+00:15 +119: E:/minimal-reader/test/tagging_test.dart: TextSampler 与 FeatureExtractor 按每万字密度计算而非原始命中次数
+00:15 +120: E:/minimal-reader/test/tagging_test.dart: TextSampler 与 FeatureExtractor 扣除常见修辞/日常停用组合，保留真实特征词命中
+00:15 +121: E:/minimal-reader/test/tagging_test.dart: TextSampler 与 FeatureExtractor 遵守 featureScanMaxChars 扫描上限
+00:15 +122: E:/minimal-reader/test/tagging_test.dart: TextSampler 与 FeatureExtractor TextSampler 处理短文与长文，并识别疑似章节片段
+00:15 +123: E:/minimal-reader/test/tagging_test.dart: PromptBuilder 填充 v1.4 词表与每万字密度，且不会误替换正文中的占位符字面量
+00:15 +124: E:/minimal-reader/test/tagging_test.dart: TagValidator 剥离 markdown 代码块并归一化编号
+00:15 +125: E:/minimal-reader/test/tagging_test.dart: TagValidator 编号 AG05 映射为「成人同人」，成人向自动跳过 structure/romance 且互斥常规 L1
+00:15 +126: E:/minimal-reader/test/tagging_test.dart: TagValidator 丢弃词表外标签并标记待确认（AC-11）
+00:15 +127: E:/minimal-reader/test/tagging_test.dart: TagValidator 移除不属于已选 L1 的题材与无 L1 的孤立题材并标记待确认
+00:15 +128: E:/minimal-reader/test/tagging_test.dart: TagValidator 感情线互斥按首选保留并标记待确认
+00:15 +129: E:/minimal-reader/test/tagging_test.dart: TagValidator 置信度钳制与 0.6 阈值边界、每层数量截断与去重
+00:15 +130: E:/minimal-reader/test/tagging_test.dart: TaggingConfigStore 与安全存储 API Key 仅写入 SecretStore，绝不落盘到 SQLite settings 表，toString 脱敏
+00:15 +131: E:/minimal-reader/test/tagging_test.dart: OpenAiCompatibleTagProvider 429 两次后按退避重试并在第 3 次 200 成功
+00:15 +132: E:/minimal-reader/test/tagging_test.dart: OpenAiCompatibleTagProvider 401 绝不重试且异常消息脱敏 API Key 与 Bearer
+00:15 +133: E:/minimal-reader/test/tagging_test.dart: TagQueueWorker 并发严格受限于 maxConcurrency=3，且跳过重复副记录
+00:15 +134: E:/minimal-reader/test/tagging_test.dart: TagQueueWorker recoverInterrupted 恢复遗留 running 任务，低置信度写入 tagReviewPending
+00:15 +135: E:/minimal-reader/test/tagging_test.dart: TagQueueWorker 合并优先级 manual > site > llm：force 重跑绝不覆盖 manual/site，仅替换旧 llm
+00:15 +136: E:/minimal-reader/test/tagging_test.dart: TagQueueWorker 瞬时失败满 3 次进入 failed，retryFailed 后可恢复成功
+00:15 +137: E:/minimal-reader/test/tagging_test.dart: TagQueueWorker 遇到 401 立即暂停队列，不把剩余待处理书全部刷成 failed
+00:15 +138: E:/minimal-reader/test/tagging_test.dart: TagQueueWorker 未配置 API Key 时启动待处理队列会给出 lastError 提示而非静默无反馈
+00:15 +139: E:/minimal-reader/test/tagging_test.dart: loadBookSampleInput 大文件懒采样 超过 1MB 的本地文件按三段区间读取并正常统计特征词
+00:16 +140: E:/minimal-reader/test/tagging_test.dart: (tearDownAll)
+00:16 +140: loading E:/minimal-reader/test/settings_and_review_test.dart
+00:16 +140: E:/minimal-reader/test/settings_and_review_test.dart: (setUpAll)
+00:16 +140: E:/minimal-reader/test/settings_and_review_test.dart: SettingsPage 将 API Key 存入 SecretStore 而非 SQLite，并可查看 v1.4 词表
+00:18 +141: E:/minimal-reader/test/settings_and_review_test.dart: PendingReviewPage 展示 AI 依据与置信度，点「确认保留」后移除
+00:18 +142: E:/minimal-reader/test/settings_and_review_test.dart: LibraryPage 展示队列进度条、待确认入口及筛选，TagSheet 显示 AI 依据
+00:18 +143: E:/minimal-reader/test/settings_and_review_test.dart: SettingsPage 存在已有待处理任务时显示进度条与继续按钮，点击可启动并完成打标
+00:18 +144: E:/minimal-reader/test/settings_and_review_test.dart: SettingsPage 支持切换全局「护眼」外观主题并持久化到数据库
+
+Warning: A call to tap() with finder "Found 1 widget with text "护眼": [
+  Text("护眼", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(173.3, 136.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#921d2 relayoutBoundary=up26
+The hit test result at that offset is: HitTestResult(RenderPointerListener#1c2f3@Offset(51.1, 19.0), RenderSemanticsAnnotations#5a70b@Offset(51.1, 19.0), RenderMouseRegion#2dfa3@Offset(51.1, 19.0), RenderSemanticsAnnotations#7f99c@Offset(51.1, 19.0), _RenderInkFeatures#da1fa@Offset(51.1, 19.0), RenderCustomPaint#659b9@Offset(51.1, 19.0), RenderPhysicalShape#e4c5e@Offset(51.1, 19.0), RenderPositionedBox#8fee8@Offset(51.1, 24.0), RenderSemanticsAnnotations#aff0c@Offset(51.1, 24.0), RenderWrap#964ea@Offset(141.3, 24.0), RenderFlex#41873@Offset(141.3, 52.0), RenderPadding#ea933@Offset(155.3, 64.0), RenderSemanticsAnnotations#3b1e2@Offset(155.3, 64.0), _RenderInkFeatures#fe7a9@Offset(155.3, 64.0), RenderCustomPaint#4d1ad@Offset(155.3, 64.0), RenderPhysicalShape#f4826@Offset(155.3, 64.0), RenderPadding#7c607@Offset(159.3, 68.0), RenderSemanticsAnnotations#bd8cb@Offset(159.3, 68.0), RenderRepaintBoundary#df740@Offset(159.3, 68.0), RenderIndexedSemantics#ee68f@Offset(159.3, 68.0), RenderSliverList@(mainAxis: 68.0, crossAxis: 159.30000114440918), RenderSliverPadding@(mainAxis: 80.0, crossAxis: 173.30000114440918), RenderViewport#3654e@Offset(173.3, 80.0), RenderIgnorePointer#57817@Offset(173.3, 80.0), RenderSemanticsAnnotations#4515e@Offset(173.3, 80.0), RenderPointerListener#fc1e9@Offset(173.3, 80.0), RenderSemanticsGestureHandler#6d923@Offset(173.3, 80.0), RenderPointerListener#2b015@Offset(173.3, 80.0), _RenderScrollSemantics#17cb8@Offset(173.3, 80.0), RenderClipRect#7ad74@Offset(173.3, 80.0), RenderCustomMultiChildLayoutBox#15e99@Offset(173.3, 136.0), _RenderInkFeatures#0aa86@Offset(173.3, 136.0), RenderPhysicalModel#7c684@Offset(173.3, 136.0), RenderSemanticsAnnotations#de2e9@Offset(173.3, 136.0), RenderRepaintBoundary#04c82@Offset(173.3, 136.0), RenderIgnorePointer#bf52a@Offset(173.3, 136.0), _RenderSnapshotWidget#127f7@Offset(173.3, 136.0), RenderAnimatedOpacity#a630b@Offset(173.3, 136.0), _RenderSnapshotWidget#d5b34@Offset(173.3, 136.0), RenderAnimatedOpacity#fd54c@Offset(173.3, 136.0), _RenderColoredBox#70e39@Offset(173.3, 136.0), _RenderSnapshotWidget#0026e@Offset(173.3, 136.0), RenderAnimatedOpacity#66467@Offset(173.3, 136.0), RenderIgnorePointer#94321@Offset(173.3, 136.0), _RenderSnapshotWidget#3a243@Offset(173.3, 136.0), RenderAnimatedOpacity#516fa@Offset(173.3, 136.0), RenderRepaintBoundary#3aa4e@Offset(173.3, 136.0), RenderSemanticsAnnotations#2065e@Offset(173.3, 136.0), RenderOffstage#e0b84@Offset(173.3, 136.0), RenderSemanticsAnnotations#08e8f@Offset(173.3, 136.0), _RenderTheater#7b0f8@Offset(173.3, 136.0), RenderAbsorbPointer#58cfb@Offset(173.3, 136.0), RenderPointerListener#131ec@Offset(173.3, 136.0), RenderSemanticsAnnotations#d5bf4@Offset(173.3, 136.0), RenderCustomPaint#6a8f6@Offset(173.3, 136.0), RenderSemanticsAnnotations#16cf2@Offset(173.3, 136.0), RenderSemanticsAnnotations#046cb@Offset(173.3, 136.0), RenderSemanticsAnnotations#aeefd@Offset(173.3, 136.0), RenderTapRegionSurface#c8990@Offset(173.3, 136.0), RenderSemanticsAnnotations#f8caa@Offset(173.3, 136.0), RenderSemanticsAnnotations#bf847@Offset(173.3, 136.0), HitTestEntry<HitTestTarget>#13c3b(_ReusableRenderView#22434), HitTestEntry<HitTestTarget>#5b385(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure> (file:///E:/minimal-reader/test/settings_and_review_test.dart:251:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:19 +145: E:/minimal-reader/test/settings_and_review_test.dart: (tearDownAll)
+00:19 +145: All tests passed!

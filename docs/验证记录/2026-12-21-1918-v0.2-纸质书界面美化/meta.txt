@@ -1,0 +1,5 @@
+Topic: v0.2-纸质书界面美化
+Time: 2026-12-21 19:18:48
+Workspace: E:\minimal-reader
+flutter analyze exit: 0
+flutter test exit: 0

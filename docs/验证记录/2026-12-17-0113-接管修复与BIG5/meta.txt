@@ -1,0 +1,5 @@
+Topic: 接管修复与BIG5
+Time: 2026-12-17 01:14:48
+Workspace: E:\minimal-reader
+flutter analyze exit: 0
+flutter test exit: 0

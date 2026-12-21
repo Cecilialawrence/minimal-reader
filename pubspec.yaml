@@ -1,0 +1,36 @@
+name: minimal_reader
+description: "Minimal local web-novel reader with automatic genre tagging."
+publish_to: "none"
+version: 0.2.0+2
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.0
+  drift: ^2.35.4
+  sqlite3: ^3.9.1
+  path_provider: ^2.1.6
+  crypto: ^3.0.8
+  flutter_riverpod: ^3.5.0
+  enough_convert: ^1.7.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  drift_dev: ^2.35.3
+  build_runner: ^2.17.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/vocab/
+
+# Optional CN mirror for sqlite3 native asset downloads when GitHub releases time out:
+# hooks:
+#   user_defines:
+#     sqlite3:
+#       url_pattern: "https://ghfast.top/https://github.com/simolus3/sqlite3.dart/releases/download/$RELEASE_TAG/$FILENAME"

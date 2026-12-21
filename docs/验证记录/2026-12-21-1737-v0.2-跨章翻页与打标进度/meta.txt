@@ -1,0 +1,5 @@
+Topic: v0.2-跨章翻页与打标进度
+Time: 2026-12-21 17:38:27
+Workspace: E:\minimal-reader
+flutter analyze exit: 0
+flutter test exit: 0

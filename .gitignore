@@ -1,0 +1,31 @@
+# 密钥：绝不提交
+.secrets/
+*.key
+*.jks
+*.keystore
+android/key.properties
+
+# 实验产物（可随时重跑）
+scripts/experiment0/out/
+scripts/experiment0/books/
+scripts/experiment0/labels*.csv
+
+# 临时日志与本机产物
+v_*.log
+.verify/
+downloads/
+android/local.properties
+android/.kotlin/
+android/.gradle/
+
+# Flutter / Dart（应用工程保留 pubspec.lock 以锁定依赖）
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE
+.idea/
+*.iml
+.vscode/
