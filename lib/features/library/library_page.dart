@@ -9,6 +9,7 @@ import '../../core/data/book_filter.dart';
 import '../../core/data/database.dart';
 import '../../core/data/random_book_picker.dart';
 import '../../core/import/book_importer.dart';
+import '../../core/import/file_source.dart';
 import '../../core/tagging/tag_models.dart';
 import '../reader/reader_page.dart';
 import '../settings/settings_page.dart';
@@ -77,6 +78,93 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     ref.read(librarySearchProvider.notifier).clear();
   }
 
+  Future<bool> _ensureAllFilesPermission(DirectoryPicker picker) async {
+    if (await picker.hasAllFilesPermission()) return true;
+    if (!mounted) return false;
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('需要「所有文件访问」权限'),
+        content: const Text(
+          'Android 11 及以上系统出于隐私保护，限制普通文件选择器直接访问 Download 根目录。\n\n'
+          '授予「所有文件访问」权限后，极简阅读器即可直接扫描您手机 Download 文件夹里的电子书。\n\n'
+          '隐私承诺：本应用完全本地运行，仅在您主动扫描或阅读时读取所选目录中的 .txt 文件，不会上传或收集任何个人文件。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('暂不开启'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('去授权'),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true || !mounted) return false;
+    final granted = await picker.requestAllFilesPermission();
+    if (!granted && mounted) {
+      setState(
+        () => _status = '未授予所有文件访问权限；也可改用「选择其他文件夹」导入子目录',
+      );
+    }
+    return granted;
+  }
+
+  Future<String?> _showImportChoiceSheet({
+    required String? saved,
+    required bool supportsDownload,
+  }) {
+    final savedSubtitle = saved == null
+        ? null
+        : (saved.startsWith('content://')
+            ? '重新扫描上次授权的文件夹'
+            : '重新扫描上次目录（Download）');
+    return showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Text(
+                  '导入书库',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+              if (saved != null)
+                ListTile(
+                  leading: const Icon(Icons.refresh),
+                  title: const Text('扫描上次的目录'),
+                  subtitle: Text(savedSubtitle!),
+                  onTap: () => Navigator.pop(ctx, 'saved'),
+                ),
+              if (supportsDownload)
+                ListTile(
+                  leading: const Icon(Icons.download_for_offline_outlined),
+                  title: const Text('扫描手机 Download 文件夹'),
+                  subtitle: const Text('直接扫描系统下载目录中的所有 .txt 电子书'),
+                  onTap: () => Navigator.pop(ctx, 'download'),
+                ),
+              ListTile(
+                leading: const Icon(Icons.create_new_folder_outlined),
+                title: const Text('选择其他文件夹（SAF）'),
+                subtitle: const Text('无需所有文件权限，适合独立的电子书子文件夹'),
+                onTap: () => Navigator.pop(ctx, 'saf'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _import() async {
     final picker = ref.read(directoryPickerProvider);
     if (picker == null) {
@@ -88,30 +176,30 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     try {
       final saved = await picker.savedDirectory();
       if (!mounted) return;
-      if (saved != null) {
-        final choice = await showDialog<String>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text('导入书库'),
-            content: const Text('上次选过文件夹。重新扫描它，还是换一个？'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('取消'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, 'new'),
-                child: const Text('换文件夹'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, 'saved'),
-                child: const Text('扫描上次的'),
-              ),
-            ],
-          ),
+      if (picker.supportsDownloadDirectory || saved != null) {
+        final choice = await _showImportChoiceSheet(
+          saved: saved,
+          supportsDownload: picker.supportsDownloadDirectory,
         );
-        if (choice == null) return;
-        dirId = choice == 'saved' ? saved : await picker.pickDirectory();
+        if (choice == null || !mounted) return;
+        if (choice == 'saved' && saved != null) {
+          if (!saved.startsWith('content://') &&
+              picker.supportsDownloadDirectory) {
+            final ok = await _ensureAllFilesPermission(picker);
+            if (!ok || !mounted) return;
+          }
+          dirId = saved;
+        } else if (choice == 'download') {
+          final ok = await _ensureAllFilesPermission(picker);
+          if (!ok || !mounted) return;
+          dirId = await picker.downloadDirectory();
+          if (dirId == null && mounted) {
+            setState(() => _status = '未找到手机 Download 文件夹');
+            return;
+          }
+        } else {
+          dirId = await picker.pickDirectory();
+        }
       } else {
         dirId = await picker.pickDirectory();
       }

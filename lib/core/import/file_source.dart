@@ -23,6 +23,18 @@ abstract class DirectoryPicker {
 
   /// 根据目录标识构造对应的 [FileSource]。
   FileSource openSource(String directoryId);
+
+  /// 是否支持直接扫描手机本地 Download 公共目录。
+  bool get supportsDownloadDirectory => false;
+
+  /// 当前是否已拥有访问本地公共目录的权限。
+  Future<bool> hasAllFilesPermission() async => false;
+
+  /// 申请访问本地公共目录的权限，返回是否授权成功。
+  Future<bool> requestAllFilesPermission() async => false;
+
+  /// 获取系统 Download 目录标识并记录为上次扫描目录；不可用返回 null。
+  Future<String?> downloadDirectory() async => null;
 }
 
 /// 扫描到的一个候选文件。

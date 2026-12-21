@@ -1,10 +1,15 @@
 package dev.minimalreader.minimal_reader
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -26,7 +31,10 @@ class MainActivity : FlutterActivity() {
     private val prefsName = "minimal_reader_saf"
     private val keyDir = "saved_dir_uri"
     private val requestPickDir = 1001
+    private val requestAllFiles = 1002
+    private val requestReadStorage = 1003
     private var pendingPickResult: MethodChannel.Result? = null
+    private var pendingPermResult: MethodChannel.Result? = null
     private val ioExecutor: ExecutorService = Executors.newFixedThreadPool(4)
     private val secretStore: AndroidSecretStore by lazy { AndroidSecretStore(this) }
 
@@ -37,9 +45,26 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "pickDirectory" -> pickDirectory(result)
                     "savedDirectory" -> result.success(prefs().getString(keyDir, null))
+                    "saveDirectory" -> {
+                        val dir = call.argument<String>("uri")
+                        if (dir.isNullOrEmpty()) {
+                            prefs().edit().remove(keyDir).apply()
+                        } else {
+                            prefs().edit().putString(keyDir, dir).apply()
+                        }
+                        result.success(null)
+                    }
                     "clearDirectory" -> {
                         prefs().edit().remove(keyDir).apply()
                         result.success(null)
+                    }
+                    "hasAllFilesPermission" -> result.success(hasAllFilesPermission())
+                    "requestAllFilesPermission" -> requestAllFilesPermission(result)
+                    "downloadDirectoryPath" -> {
+                        val dir = Environment.getExternalStoragePublicDirectory(
+                            Environment.DIRECTORY_DOWNLOADS
+                        )
+                        result.success(dir?.absolutePath)
                     }
                     "scan" -> scan(call.argument<String>("uri"), result)
                     "readBytes" -> readBytes(call.argument<String>("uri"), result)
@@ -116,9 +141,60 @@ class MainActivity : FlutterActivity() {
         startActivityForResult(intent, requestPickDir)
     }
 
+    private fun hasAllFilesPermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else {
+            checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) ==
+                PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    private fun requestAllFilesPermission(result: MethodChannel.Result) {
+        if (hasAllFilesPermission()) {
+            result.success(true)
+            return
+        }
+        if (pendingPermResult != null) {
+            result.error("busy", "权限申请正在进行中", null)
+            return
+        }
+        pendingPermResult = result
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:$packageName")
+                )
+                @Suppress("DEPRECATION")
+                startActivityForResult(intent, requestAllFiles)
+            } catch (_: Exception) {
+                try {
+                    val fallback = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(fallback, requestAllFiles)
+                } catch (_: Exception) {
+                    pendingPermResult = null
+                    result.success(false)
+                }
+            }
+        } else {
+            requestPermissions(
+                arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE),
+                requestReadStorage
+            )
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == requestAllFiles) {
+            val res = pendingPermResult ?: return
+            pendingPermResult = null
+            res.success(hasAllFilesPermission())
+            return
+        }
         if (requestCode != requestPickDir) return
         val result = pendingPickResult ?: return
         pendingPickResult = null
@@ -138,6 +214,21 @@ class MainActivity : FlutterActivity() {
         } catch (e: SecurityException) {
             result.error("grant_failed", "无法持久化目录权限：${e.message}", null)
         }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != requestReadStorage) return
+        val res = pendingPermResult ?: return
+        pendingPermResult = null
+        val granted = grantResults.isNotEmpty() &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        res.success(granted)
     }
 
     private fun scan(uriString: String?, result: MethodChannel.Result) {

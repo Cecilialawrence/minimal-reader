@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../core/import/file_source.dart';
+import 'local_directory_source.dart';
 import 'saf_bridge.dart';
 
 /// 用 Android SAF 实现的 [FileSource]。
@@ -39,9 +40,27 @@ class AndroidSafSource implements FileSource {
   }
 }
 
-/// Android SAF 目录选择器实现，供 `main.dart` 通过 Riverpod 注入。
+/// Android 目录选择器实现，同时支持 SAF 文件夹与授权后的本地 Download 文件夹。
 class AndroidSafDirectoryPicker implements DirectoryPicker {
   const AndroidSafDirectoryPicker();
+
+  @override
+  bool get supportsDownloadDirectory => true;
+
+  @override
+  Future<bool> hasAllFilesPermission() => SafBridge.hasAllFilesPermission();
+
+  @override
+  Future<bool> requestAllFilesPermission() =>
+      SafBridge.requestAllFilesPermission();
+
+  @override
+  Future<String?> downloadDirectory() async {
+    final path = await SafBridge.downloadDirectoryPath();
+    if (path == null || path.isEmpty) return null;
+    await SafBridge.saveDirectory(path);
+    return path;
+  }
 
   @override
   Future<String?> savedDirectory() => SafBridge.savedDirectory();
@@ -50,5 +69,10 @@ class AndroidSafDirectoryPicker implements DirectoryPicker {
   Future<String?> pickDirectory() => SafBridge.pickDirectory();
 
   @override
-  FileSource openSource(String directoryId) => AndroidSafSource(directoryId);
+  FileSource openSource(String directoryId) {
+    if (directoryId.startsWith('content://')) {
+      return AndroidSafSource(directoryId);
+    }
+    return LocalDirectorySource(directoryId);
+  }
 }

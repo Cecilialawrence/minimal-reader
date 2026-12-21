@@ -12,13 +12,36 @@ class SafBridge {
   static Future<String?> pickDirectory() =>
       _channel.invokeMethod<String>('pickDirectory');
 
-  /// 上次授权的目录（进程/设备重启后仍有效）。
+  /// 上次授权的目录（可能是 SAF URI，也可能是本地 Download 路径）。
   static Future<String?> savedDirectory() =>
       _channel.invokeMethod<String>('savedDirectory');
+
+  /// 保存上次扫描的目录标识。
+  static Future<void> saveDirectory(String directoryId) async {
+    await _channel.invokeMethod<void>('saveDirectory', {'uri': directoryId});
+  }
 
   static Future<void> clearDirectory() async {
     await _channel.invokeMethod<void>('clearDirectory');
   }
+
+  /// 是否已拥有访问本地公共目录（如 Download）的权限。
+  static Future<bool> hasAllFilesPermission() async {
+    final granted =
+        await _channel.invokeMethod<bool>('hasAllFilesPermission');
+    return granted ?? false;
+  }
+
+  /// 跳转系统设置或弹窗请求所有文件访问权限，返回是否授权成功。
+  static Future<bool> requestAllFilesPermission() async {
+    final granted =
+        await _channel.invokeMethod<bool>('requestAllFilesPermission');
+    return granted ?? false;
+  }
+
+  /// 获取系统公共 Download 目录路径（如 `/storage/emulated/0/Download`）。
+  static Future<String?> downloadDirectoryPath() =>
+      _channel.invokeMethod<String>('downloadDirectoryPath');
 
   /// 递归扫描目录树，只返回 .txt。
   static Future<List<Map<Object?, Object?>>> scan(String treeUri) async {

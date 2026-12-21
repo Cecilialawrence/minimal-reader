@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:minimal_reader/app/providers.dart';
 import 'package:minimal_reader/core/data/database.dart';
 import 'package:minimal_reader/core/data/tag_service.dart';
+import 'package:minimal_reader/core/import/file_source.dart';
 import 'package:minimal_reader/features/library/library_page.dart';
 import 'package:minimal_reader/features/reader/reader_page.dart';
 
@@ -191,4 +195,133 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('继续阅读 · 最近看的书'), findsOneWidget);
   });
+
+  testWidgets('导入 Download 文件夹：未授权时先弹隐私说明，授权后完成导入', (tester) async {
+    final picker = _FakeDownloadPicker(
+      granted: false,
+      grantOnRequest: true,
+      files: {
+        '/storage/emulated/0/Download/下载测试书.txt': utf8.encode(
+          '第一章 启程\n${'正文内容测试段落。' * 40}\n',
+        ),
+      },
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          directoryPickerProvider.overrideWithValue(picker),
+        ],
+        child: const MaterialApp(home: LibraryPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('导入文件夹'));
+    await tester.pumpAndSettle();
+    expect(find.text('扫描手机 Download 文件夹'), findsOneWidget);
+
+    await tester.tap(find.text('扫描手机 Download 文件夹'));
+    await tester.pumpAndSettle();
+    expect(find.text('需要「所有文件访问」权限'), findsOneWidget);
+    expect(find.textContaining('隐私承诺'), findsOneWidget);
+
+    await tester.tap(find.text('去授权'));
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (find.text('下载测试书').evaluate().isNotEmpty) break;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+    }
+    await tester.pumpAndSettle();
+
+    expect(picker.requestCount, 1);
+    expect(find.text('下载测试书'), findsOneWidget);
+  });
+
+  testWidgets('导入 Download 文件夹：用户点暂不开启时不申请权限', (tester) async {
+    final picker = _FakeDownloadPicker(
+      granted: false,
+      grantOnRequest: true,
+      files: const {},
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          directoryPickerProvider.overrideWithValue(picker),
+        ],
+        child: const MaterialApp(home: LibraryPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('导入文件夹'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('扫描手机 Download 文件夹'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('暂不开启'));
+    await tester.pumpAndSettle();
+
+    expect(picker.requestCount, 0);
+  });
+}
+
+class _FakeDownloadPicker implements DirectoryPicker {
+  _FakeDownloadPicker({
+    required this.granted,
+    required this.grantOnRequest,
+    required this.files,
+  });
+
+  bool granted;
+  final bool grantOnRequest;
+  final Map<String, List<int>> files;
+  int requestCount = 0;
+
+  @override
+  bool get supportsDownloadDirectory => true;
+
+  @override
+  Future<bool> hasAllFilesPermission() async => granted;
+
+  @override
+  Future<bool> requestAllFilesPermission() async {
+    requestCount++;
+    if (grantOnRequest) granted = true;
+    return granted;
+  }
+
+  @override
+  Future<String?> downloadDirectory() async => '/storage/emulated/0/Download';
+
+  @override
+  Future<String?> savedDirectory() async => null;
+
+  @override
+  Future<String?> pickDirectory() async => null;
+
+  @override
+  FileSource openSource(String directoryId) => _FakeMemorySource(files);
+}
+
+class _FakeMemorySource implements FileSource {
+  const _FakeMemorySource(this.files);
+
+  final Map<String, List<int>> files;
+
+  @override
+  Future<List<SourceFile>> list() async => [
+        for (final entry in files.entries)
+          SourceFile(
+            displayPath: entry.key,
+            sizeBytes: entry.value.length,
+            modified: DateTime(2026, 12, 21),
+          ),
+      ];
+
+  @override
+  Future<Uint8List> readBytes(SourceFile file) async =>
+      Uint8List.fromList(files[file.displayPath]!);
 }
