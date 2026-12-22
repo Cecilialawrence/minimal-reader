@@ -79,6 +79,40 @@ void main() {
       expect(joined, contains('这是一段简短尾声不能被丢弃'));
       expect(joined, isNot(contains('目录预览')));
     });
+
+    test('日轻章节格式（序章/第一话/间章/终章/后记/孤立卷标）应正确切分且卷标归属下一章', () {
+      final text = StringBuffer()
+        ..writeln('第一卷 异世界物语')
+        ..writeln('序章 梦醒之时')
+        ..writeln('序章正文内容。' * 50)
+        ..writeln('◆ 第一话 森林里的相遇')
+        ..writeln('第一话正文内容。' * 50)
+        ..writeln('间章 少女的独白')
+        ..writeln('间章正文内容。' * 50)
+        ..writeln('第二卷 新的旅程')
+        ..writeln('第一幕 王都的黎明')
+        ..writeln('第一幕正文内容。' * 50)
+        ..writeln('终章 尾声')
+        ..writeln('终章正文内容。' * 50)
+        ..writeln('后记')
+        ..writeln('感谢各位读者的支持。' * 40);
+      final raw = text.toString();
+      final r = ChapterSplitter.split(raw);
+      expect(r.fallbackUsed, isFalse);
+      expect(r.chapters.length, 6);
+      expect(r.chapters[0].title, contains('序章'));
+      expect(r.chapters[1].title, contains('第一话'));
+      expect(r.chapters[2].title, contains('间章'));
+      expect(r.chapters[3].title, contains('第一幕'));
+      expect(r.chapters[4].title, contains('终章'));
+      expect(r.chapters[5].title, contains('后记'));
+      // 孤立卷标「第二卷 新的旅程」应归属到下一章（第一幕）开头，而非黏在间章末尾
+      final vol2ChapterText = raw.substring(
+        r.chapters[3].charStart,
+        r.chapters[3].charEnd,
+      );
+      expect(vol2ChapterText, contains('第二卷 新的旅程'));
+    });
   });
 }
 

@@ -85,10 +85,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('连接成功'), findsOneWidget);
 
-    // 滚动并打开只读受控词表 v1.4
+    // 滚动并打开只读受控词表 v1.5
     await tester.drag(find.byType(ListView), const Offset(0, -500));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('受控词表 v1.4'));
+    await tester.tap(find.text('受控词表 v1.5'));
     await tester.pumpAndSettle();
     expect(find.textContaining('每书上限'), findsOneWidget);
     expect(find.text('修真仙侠'), findsOneWidget);
@@ -233,7 +233,7 @@ void main() {
     expect(find.textContaining('已完成 1'), findsOneWidget);
     final updated =
         await (db.select(db.books)..where((b) => b.id.equals(id))).getSingle();
-    expect(updated.tagVocabVersion, '1.4');
+    expect(updated.tagVocabVersion, '1.5');
   });
 
   testWidgets('SettingsPage 支持切换全局「护眼」外观主题并持久化到数据库', (tester) async {
@@ -268,6 +268,6 @@ class _FakeProvider implements TagProvider {
         freeTags: [],
         confidence: 0.9,
         reason: '测试打标成功',
-        vocabVersion: '1.4',
+        vocabVersion: '1.5',
       );
 }

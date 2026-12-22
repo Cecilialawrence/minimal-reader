@@ -22,13 +22,13 @@ void main() {
     await db.close();
   });
 
-  test('VocabLoader 幂等加载冻结词表 net-novel.zh.json v1.4（60 项）', () async {
+  test('VocabLoader 幂等加载冻结词表 net-novel.zh.json v1.5（61 项）', () async {
     final jsonText =
         await File('assets/vocab/net-novel.zh.json').readAsString();
     final db = AppDatabase.memory();
 
     final added = await VocabLoader.syncIfNeeded(db, jsonText);
-    expect(added, 60, reason: '11 l1 + 28 genre + 16 structure + 5 romance = 60');
+    expect(added, 61, reason: '11 l1 + 29 genre + 16 structure + 5 romance = 61');
 
     final second = await VocabLoader.syncIfNeeded(db, jsonText);
     expect(second, 0, reason: '同版本重复同步应直接跳过');
@@ -47,12 +47,15 @@ void main() {
     await db2.close();
   });
 
-  test('VocabLoader.parse 完整解析 v1.4 层级映射、编号、特征词与规则', () async {
+  test('VocabLoader.parse 完整解析 v1.5 层级映射、编号、特征词与规则', () async {
     final jsonText =
         await File('assets/vocab/net-novel.zh.json').readAsString();
     final vocab = VocabLoader.parse(jsonText);
-    expect(vocab.version, '1.4');
+    expect(vocab.version, '1.5');
     expect(vocab.l1ToGenres['修真仙侠'], containsAll(['仙侠修仙', '神话洪荒', '武侠']));
+    expect(vocab.l1ToGenres['二次元综漫'], contains('日轻'));
+    expect(vocab.genreToL1['日轻'], '二次元综漫');
+    expect(vocab.codeToName['G19'], '日轻');
     expect(vocab.genreToL1['仙侠修仙'], '修真仙侠');
     expect(vocab.codeToName['AG05'], '成人同人');
     expect(vocab.codeToName['S01'], '升级流');

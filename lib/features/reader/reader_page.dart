@@ -769,6 +769,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
           children: [
             if (!_chromeVisible) _buildPaperHeader(palette),
             Expanded(
+              key: const ValueKey('reader_body'),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   return GestureDetector(

@@ -24,6 +24,14 @@ Download From: www.soushu2035.com
       expect(cleaned, isNot(contains('\r')));
     });
 
+    test('保留日轻假名台词与场景分隔符', () {
+      const raw = '「……うそ、でしょ……？」\n◇　◇　◇\n——————\n「真的吗？」\n';
+      final cleaned = TextCleaner.clean(raw);
+      expect(cleaned, contains('「……うそ、でしょ……？」'));
+      expect(cleaned, contains('◇　◇　◇'));
+      expect(cleaned, contains('——————'));
+    });
+
     test('三段采样：短文本只取开头', () {
       final r = TextCleaner.sample('短文本' * 10);
       expect(r.head, isNotEmpty);

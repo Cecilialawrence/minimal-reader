@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:minimal_reader/core/data/database.dart';
 import 'package:minimal_reader/core/import/txt_parser.dart';
+import 'package:minimal_reader/core/reader/reader_settings.dart';
 import 'package:minimal_reader/features/reader/reader_page.dart';
 import 'package:minimal_reader/features/reader/text_painter_pager.dart';
 import 'package:minimal_reader/platform/book_text_loader.dart';
@@ -294,6 +295,43 @@ void main() {
     final saved = await db.select(db.readingProgressEntries).getSingle();
     expect(saved.charOffset, greaterThan(500),
         reason: 'dispose 必须在销毁 ScrollController 前保存快照，不能覆写为 0');
+  });
+
+  testWidgets('上下滚动模式下点击屏幕呼出与收起菜单后保持滚动位置不回开头', (tester) async {
+    await db.into(db.settings).insertOnConflictUpdate(
+          SettingsCompanion.insert(
+            key: ReaderSettings.keyMode,
+            value: ReaderMode.scroll.name,
+          ),
+        );
+
+    await tester.pumpWidget(buildReader());
+    await tester.pumpAndSettle();
+
+    final scrollable = find.byType(SingleChildScrollView);
+    expect(scrollable, findsOneWidget);
+
+    // 向下滚动一段距离
+    await tester.drag(scrollable, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    final beforeTap =
+        tester.widget<SingleChildScrollView>(scrollable).controller!.offset;
+    expect(beforeTap, greaterThan(200));
+
+    // 点击屏幕中央呼出菜单栏：滚动位置不应被重置为 0
+    final center = tester.getCenter(find.byType(Scaffold));
+    await tester.tapAt(center);
+    await tester.pumpAndSettle();
+    final afterShow =
+        tester.widget<SingleChildScrollView>(scrollable).controller!.offset;
+    expect(afterShow, closeTo(beforeTap, 20));
+
+    // 再点屏幕中央收起菜单栏：滚动位置依然保持
+    await tester.tapAt(center);
+    await tester.pumpAndSettle();
+    final afterHide =
+        tester.widget<SingleChildScrollView>(scrollable).controller!.offset;
+    expect(afterHide, closeTo(beforeTap, 20));
   });
 
   testWidgets('双锚点恢复：chapterIdx 偏移时按 anchorChapterTitle 定位回正确章节',

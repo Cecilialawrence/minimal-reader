@@ -43,180 +43,260 @@ Future<void> showTagSheet(
               top: false,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(builderContext).height * 0.8,
+                  maxHeight: MediaQuery.sizeOf(builderContext).height * 0.82,
                 ),
                 child: Padding(
                   padding: EdgeInsets.only(
                     bottom: MediaQuery.viewInsetsOf(builderContext).bottom,
                   ),
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Center(
-                            child: Container(
-                              width: 36,
-                              height: 4,
-                              margin: const EdgeInsets.only(bottom: 12),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.outline,
-                                borderRadius: BorderRadius.circular(2),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 10, 12, 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Center(
+                              child: Container(
+                                width: 36,
+                                height: 4,
+                                margin: const EdgeInsets.only(bottom: 10),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.outline,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
                               ),
                             ),
-                          ),
-                          Text(
-                            '给《${book.title}》打标',
-                            style: theme.textTheme.titleMedium,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '点标签选中或取消，改动会立即保存',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                          if (hasAiInfo) ...[
-                            const SizedBox(height: 10),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.surfaceContainerHighest
-                                    .withValues(alpha: 0.6),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Expanded(
-                                        child: Text(
-                                          'AI 打标'
-                                          '${book.tagConfidence != null ? ' · 置信度 ${(book.tagConfidence! * 100).round()}%' : ''}'
-                                          '${reviewPending ? ' · 待确认' : ''}',
-                                          style: theme.textTheme.labelMedium
-                                              ?.copyWith(
-                                            color: reviewPending
-                                                ? theme.colorScheme.error
-                                                : theme.colorScheme.secondary,
-                                          ),
-                                        ),
+                                      Text(
+                                        '给《${book.title}》打标',
+                                        style: theme.textTheme.titleMedium,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                      if (reviewPending)
-                                        TextButton(
-                                          style: TextButton.styleFrom(
-                                            visualDensity: VisualDensity.compact,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                            ),
-                                            minimumSize: Size.zero,
-                                            tapTargetSize:
-                                                MaterialTapTargetSize.shrinkWrap,
-                                          ),
-                                          onPressed: () async {
-                                            await TagService.markReviewConfirmed(
-                                              db,
-                                              book.id,
-                                            );
-                                            if (!sheetContext.mounted) return;
-                                            setSheetState(
-                                              () => reviewPending = false,
-                                            );
-                                            onChanged();
-                                          },
-                                          child: const Text('确认保留'),
-                                        ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '点标签选中或取消，改动会立即保存',
+                                        style: theme.textTheme.bodySmall,
+                                      ),
                                     ],
                                   ),
-                                  if (aiReason.isNotEmpty) ...[
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      aiReason,
-                                      style: theme.textTheme.bodySmall,
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 12),
-                          if (all.isEmpty)
-                            Text(
-                              '还没有标签，下面输入框可以新建',
-                              style: theme.textTheme.bodySmall,
-                            )
-                          else
-                            for (final layer in TagLayer.values)
-                              if ((grouped[layer] ?? const []).isNotEmpty) ...[
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6, bottom: 4),
-                                  child: Text(
-                                    layer.displayName,
-                                    style: theme.textTheme.labelMedium?.copyWith(
-                                      color: theme.colorScheme.secondary,
+                                ),
+                                const SizedBox(width: 4),
+                                TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: theme.colorScheme.error,
+                                    visualDensity: VisualDensity.compact,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 6,
                                     ),
                                   ),
-                                ),
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 4,
-                                  children: [
-                                    for (final tag in grouped[layer]!)
-                                      FilterChip(
-                                        label: Text(tag.name),
-                                        selected: current.contains(tag.id),
-                                        onSelected: (on) async {
-                                          await TagService.setTag(
-                                            db,
-                                            bookId: book.id,
-                                            tagId: tag.id,
-                                            on: on,
-                                          );
-                                          if (!sheetContext.mounted) return;
-                                          setSheetState(() {
-                                            if (on) {
-                                              current.add(tag.id);
-                                            } else {
-                                              current.remove(tag.id);
-                                            }
-                                            reviewPending = false;
-                                          });
-                                          onChanged();
-                                        },
+                                  onPressed: () async {
+                                    final ok = await showDialog<bool>(
+                                      context: sheetContext,
+                                      builder: (ctx) => AlertDialog(
+                                        title: const Text('移出书库'),
+                                        content: Text(
+                                          '从书库中移除《${book.title}》？\n只删除书库记录，不会删除源文件。',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(ctx, false),
+                                            child: const Text('取消'),
+                                          ),
+                                          FilledButton(
+                                            onPressed: () =>
+                                                Navigator.pop(ctx, true),
+                                            child: const Text('移出'),
+                                          ),
+                                        ],
                                       ),
-                                  ],
+                                    );
+                                    if (ok != true) return;
+                                    await BookService.removeFromLibrary(
+                                      db,
+                                      book.id,
+                                    );
+                                    if (sheetContext.mounted) {
+                                      Navigator.of(sheetContext).pop();
+                                    }
+                                    onChanged();
+                                  },
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    size: 18,
+                                  ),
+                                  label: const Text('移出书库'),
                                 ),
                               ],
-                          const SizedBox(height: 16),
-                          Row(
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: TextField(
-                                  controller: controller,
-                                  decoration: const InputDecoration(
-                                    hintText: '新建标签，例如「升级流」',
-                                    isDense: true,
-                                    border: OutlineInputBorder(),
+                              if (hasAiInfo) ...[
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: theme
+                                        .colorScheme.surfaceContainerHighest
+                                        .withValues(alpha: 0.6),
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
-                                  onSubmitted: (_) => _addNew(
-                                    db: db,
-                                    book: book,
-                                    controller: controller,
-                                    all: all,
-                                    current: current,
-                                    isMounted: () => sheetContext.mounted,
-                                    setSheetState: setSheetState,
-                                    onChanged: onChanged,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              'AI 打标'
+                                              '${book.tagConfidence != null ? ' · 置信度 ${(book.tagConfidence! * 100).round()}%' : ''}'
+                                              '${reviewPending ? ' · 待确认' : ''}',
+                                              style: theme
+                                                  .textTheme.labelMedium
+                                                  ?.copyWith(
+                                                color: reviewPending
+                                                    ? theme.colorScheme.error
+                                                    : theme
+                                                        .colorScheme.secondary,
+                                              ),
+                                            ),
+                                          ),
+                                          if (reviewPending)
+                                            TextButton(
+                                              style: TextButton.styleFrom(
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 8,
+                                                ),
+                                                minimumSize: Size.zero,
+                                                tapTargetSize:
+                                                    MaterialTapTargetSize
+                                                        .shrinkWrap,
+                                              ),
+                                              onPressed: () async {
+                                                await TagService
+                                                    .markReviewConfirmed(
+                                                  db,
+                                                  book.id,
+                                                );
+                                                if (!sheetContext.mounted) {
+                                                  return;
+                                                }
+                                                setSheetState(
+                                                  () => reviewPending = false,
+                                                );
+                                                onChanged();
+                                              },
+                                              child: const Text('确认保留'),
+                                            ),
+                                        ],
+                                      ),
+                                      if (aiReason.isNotEmpty) ...[
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          aiReason,
+                                          style: theme.textTheme.bodySmall,
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              FilledButton(
-                                onPressed: () => _addNew(
+                                const SizedBox(height: 12),
+                              ],
+                              if (all.isEmpty)
+                                Text(
+                                  '还没有标签，下面输入框可以新建',
+                                  style: theme.textTheme.bodySmall,
+                                )
+                              else
+                                for (final layer in TagLayer.values)
+                                  if ((grouped[layer] ?? const [])
+                                      .isNotEmpty) ...[
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        top: 6,
+                                        bottom: 4,
+                                      ),
+                                      child: Text(
+                                        layer.displayName,
+                                        style: theme.textTheme.labelMedium
+                                            ?.copyWith(
+                                          color: theme.colorScheme.secondary,
+                                        ),
+                                      ),
+                                    ),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 4,
+                                      children: [
+                                        for (final tag in grouped[layer]!)
+                                          FilterChip(
+                                            label: Text(tag.name),
+                                            selected: current.contains(tag.id),
+                                            onSelected: (on) async {
+                                              await TagService.setTag(
+                                                db,
+                                                bookId: book.id,
+                                                tagId: tag.id,
+                                                on: on,
+                                              );
+                                              if (!sheetContext.mounted) return;
+                                              setSheetState(() {
+                                                if (on) {
+                                                  current.add(tag.id);
+                                                } else {
+                                                  current.remove(tag.id);
+                                                }
+                                                reviewPending = false;
+                                              });
+                                              onChanged();
+                                            },
+                                          ),
+                                      ],
+                                    ),
+                                  ],
+                            ],
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 10, 16, 12),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: controller,
+                                decoration: const InputDecoration(
+                                  hintText: '新建标签，例如「日轻」',
+                                  isDense: true,
+                                  border: OutlineInputBorder(),
+                                ),
+                                onSubmitted: (_) => _addNew(
                                   db: db,
                                   book: book,
                                   controller: controller,
@@ -226,61 +306,32 @@ Future<void> showTagSheet(
                                   setSheetState: setSheetState,
                                   onChanged: onChanged,
                                 ),
-                                child: const Text('添加'),
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          const Divider(height: 1),
-                          Row(
-                            children: [
-                              TextButton.icon(
-                                onPressed: () async {
-                                  final ok = await showDialog<bool>(
-                                    context: sheetContext,
-                                    builder: (ctx) => AlertDialog(
-                                      title: const Text('移出书库'),
-                                      content: Text(
-                                        '从书库中移除《${book.title}》？\n只删除书库记录，不会删除源文件。',
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.pop(ctx, false),
-                                          child: const Text('取消'),
-                                        ),
-                                        FilledButton(
-                                          onPressed: () =>
-                                              Navigator.pop(ctx, true),
-                                          child: const Text('移出'),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                  if (ok != true) return;
-                                  await BookService.removeFromLibrary(
-                                    db,
-                                    book.id,
-                                  );
-                                  if (sheetContext.mounted) {
-                                    Navigator.of(sheetContext).pop();
-                                  }
-                                  onChanged();
-                                },
-                                icon: const Icon(Icons.delete_outline),
-                                label: const Text('移出书库'),
+                            ),
+                            const SizedBox(width: 8),
+                            FilledButton(
+                              onPressed: () => _addNew(
+                                db: db,
+                                book: book,
+                                controller: controller,
+                                all: all,
+                                current: current,
+                                isMounted: () => sheetContext.mounted,
+                                setSheetState: setSheetState,
+                                onChanged: onChanged,
                               ),
-                              const Spacer(),
-                              TextButton(
-                                onPressed: () =>
-                                    Navigator.of(sheetContext).pop(),
-                                child: const Text('完成'),
-                              ),
-                            ],
-                          ),
-                        ],
+                              child: const Text('添加'),
+                            ),
+                            const SizedBox(width: 4),
+                            TextButton(
+                              onPressed: () =>
+                                  Navigator.of(sheetContext).pop(),
+                              child: const Text('完成'),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),

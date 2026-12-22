@@ -124,7 +124,7 @@ void main() {
       expect(prompt, contains('仅供参考'));
       expect(prompt, contains('武侠流/成人同人/其它'));
       expect(prompt, isNot(contains('武侠流/同人流/其它')));
-      expect(prompt, contains('"vocabVersion": "1.4"'));
+      expect(prompt, contains('"vocabVersion": "1.5"'));
       // 正文字面量保留原样，未被替换成尾段
       expect(prompt, contains('开头正文包含 {{SAMPLE_TAIL}} 字面量。'));
     });
@@ -425,7 +425,7 @@ void main() {
           freeTags: const ['原创'],
           confidence: confidence,
           reason: reason,
-          vocabVersion: '1.4',
+          vocabVersion: '1.5',
           needsReview: needsReview,
         );
 
@@ -493,7 +493,7 @@ void main() {
           await (db.select(db.books)..where((b) => b.id.equals(id))).getSingle();
       expect(book.tagConfidence, 0.42);
       expect(book.tagReason, '线索较少');
-      expect(book.tagVocabVersion, '1.4');
+      expect(book.tagVocabVersion, '1.5');
       expect(book.tagReviewPending, isTrue);
     });
 

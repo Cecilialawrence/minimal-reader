@@ -35,25 +35,43 @@ class SplitResult {
 class ChapterSplitter {
   ChapterSplitter._();
 
-  static final RegExp _leadingTrim = RegExp(r'^[ \t　#]+');
+  static final RegExp _leadingTrim = RegExp(r'^[ \t　#◆◇★☆●○■□]+');
+
+  /// 卷标题判断：孤立卷标（如「第一卷」「Vol.2」）应归属下一章开头，而非并入上一章末尾。
+  static final RegExp _volumeHeader = RegExp(
+    r'^(?:[【\[（(]?第[ \t]*[0-9零〇一二三四五六七八九十百千万两]{1,12}[ \t]*卷|Vol(?:ume)?\.?[ \t]*\d+)',
+    caseSensitive: false,
+  );
 
   /// 按优先级排列的章节标题模式。行首锚定，避免正文中的“第三章”误命中。
   static final List<RegExp> _titlePatterns = [
-    // 卷名 : 第X章（综漫/无限流常见："咒術回戰 : 第1章 xxx"）
+    // 卷名 : 第X章/话（综漫/无限流/日轻常见："咒術回戰 : 第1章 xxx"）
     RegExp(
-      r'^[ \t　]*[^\s:：]{1,12}[ \t]*[:：][ \t]*第[ \t]*[0-9零〇一二三四五六七八九十百千万两]{1,12}[ \t]*[章节回][^\n]{0,40}$',
+      r'^[ \t　]*[^\s:：「『“"]{1,12}[ \t]*[:：][ \t]*第[ \t]*[0-9零〇一二三四五六七八九十百千万两]{1,12}[ \t]*[章节回话幕节][^\n]{0,40}$',
+      multiLine: true,
+    ),
+    // 标准中文及日轻章节/卷/话/幕（支持前导装饰符 ◆☆【 等）
+    RegExp(
+      r'^[ \t　]*[◆◇★☆●○■□【\[（(]?[ \t]*#{0,3}[ \t]*第[ \t]*[0-9零〇一二三四五六七八九十百千万两]{1,12}[ \t]*[章节回卷集部篇话幕节折讲弹夜日][^\n]{0,45}$',
       multiLine: true,
     ),
     RegExp(
-      r'^[ \t　]*#{0,3}[ \t]*第[ \t]*[0-9零〇一二三四五六七八九十百千万两]{1,12}[ \t]*[章节回卷集部篇][^\n]{0,40}$',
+      r'^[ \t　]*(?:正文|VIP)?[ \t]*第[ \t]*[0-9]{1,5}[ \t]*[章节回话幕][^\n]{0,40}$',
+      multiLine: true,
+    ),
+    // 日轻常见独立章节名：序章/终章/间章/幕间/后记/番外/特典/人物介绍等
+    RegExp(
+      r'^[ \t　]*[◆◇★☆●○■□【\[（(]?[ \t]*(?:序章|序幕|楔子|引子|终章|尾声|后记|後記|间章|間章|幕间|幕間|番外篇?|外传|外傳|特典|短篇|人物介绍|登场人物|登場人物|作品简介|内容简介)(?:[ \t　:：·\-—\.．\)）】\]][^\n]{0,40}|[ \t]*)$',
+      multiLine: true,
+    ),
+    // 英文轻小说/网文章节标记：Chapter / Prologue / Epilogue / Interlude / Vol. / Episode / Stage / Act
+    RegExp(
+      r'^[ \t　]*[◆◇★☆●○■□【\[]?[ \t]*(?:Chapter|Episode|Stage|Act|Volume|Vol\.?|Part|Section)[ \t]+\d+[^\n]{0,50}$',
+      caseSensitive: false,
       multiLine: true,
     ),
     RegExp(
-      r'^[ \t　]*(?:正文|VIP)?[ \t]*第[ \t]*[0-9]{1,5}[ \t]*[章节回][^\n]{0,40}$',
-      multiLine: true,
-    ),
-    RegExp(
-      r'^[ \t　]*Chapter[ \t]+\d+[^\n]{0,60}$',
+      r'^[ \t　]*[◆◇★☆●○■□【\[]?[ \t]*(?:Prologue|Epilogue|Interlude|Afterword)(?:[ \t\.\-—:：][^\n]{0,50}|[ \t]*)$',
       caseSensitive: false,
       multiLine: true,
     ),
@@ -191,8 +209,10 @@ class ChapterSplitter {
         continue;
       }
 
-      // 孤立短段：合并到上一章（若尚无上一章则延后并入下一章）
-      if (result.isNotEmpty) {
+      // 孤立短段：卷标题应并入下一章开头，其它短段合并到上一章（若尚无上一章则延后并入下一章）
+      if (_volumeHeader.hasMatch(cur.title)) {
+        pendingStart ??= cur.charStart;
+      } else if (result.isNotEmpty) {
         final prev = result.removeLast();
         result.add(ChapterDraft(
           title: prev.title,
