@@ -268,6 +268,36 @@ void main() {
     expect((await db.select(db.books).get()).length, 1);
   });
 
+  test('多核并发批量导入：结果顺序稳定、同批重复去重、复扫全跳过', () async {
+    final dupBytes = Uint8List.fromList(utf8.encode(buildNovel(chapters: 2)));
+    final files = <String, Uint8List>{
+      for (var i = 1; i <= 6; i++)
+        '/books/book_$i.txt': Uint8List.fromList(
+          utf8.encode(buildNovel(chapters: 2, prefix: '第$i本独特内容\n')),
+        ),
+      '/books/dup_a.txt': dupBytes,
+      '/books/dup_b.txt': dupBytes,
+    };
+    final source = FakeFileSource(files);
+
+    final progress = <int>[];
+    final first = await BookImporter(db, concurrency: 3).importFrom(
+      source,
+      onProgress: (done, total) => progress.add(done),
+    );
+    expect(first.total, 8);
+    expect(first.addedCount, 7);
+    expect(first.count(ImportStatus.duplicate), 1);
+    expect(progress, [1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(first.items.first.displayPath, '/books/book_1.txt');
+    expect(first.items.last.displayPath, '/books/dup_b.txt');
+
+    // 二次复扫：全部 O(1) 跳过，零重复读盘
+    final second = await BookImporter(db, concurrency: 3).importFrom(source);
+    expect(second.count(ImportStatus.unchanged), 8);
+    expect(second.addedCount, 0);
+  });
+
   group('文件名解析（真实样本）', () {
     test('站点水印 + 书名号 + 作者 + 站点方括号', () {
       final r = FileNameParser.parse(

@@ -66,7 +66,26 @@ class CleanedLineSpan {
 class TextCleaner {
   TextCleaner._();
 
-  static final RegExp _trailingSpace = RegExp(r'[ \t　]+$');
+  static String _trimRightAndCr(String line) {
+    var end = line.length;
+    while (end > 0) {
+      final c = line.codeUnitAt(end - 1);
+      if (c == 0x20 || c == 0x09 || c == 0x0D || c == 0x3000) {
+        end--;
+      } else {
+        break;
+      }
+    }
+    return end == line.length ? line : line.substring(0, end);
+  }
+
+  static bool _isBlank(String line) {
+    for (var i = 0; i < line.length; i++) {
+      final c = line.codeUnitAt(i);
+      if (c != 0x20 && c != 0x09 && c != 0x3000) return false;
+    }
+    return true;
+  }
 
   static final List<RegExp> _noisePatterns = [
     // 明确网址 / 域名行（避免误杀普通短句中的单个词）
@@ -98,12 +117,8 @@ class TextCleaner {
     var cursor = 0;
 
     for (var i = 0; i < lines.length; i++) {
-      var line = lines[i];
-      if (line.endsWith('\r')) {
-        line = line.substring(0, line.length - 1);
-      }
-      final trimmedRight = line.replaceFirst(_trailingSpace, '');
-      if (trimmedRight.trim().isEmpty) {
+      final trimmedRight = _trimRightAndCr(lines[i]);
+      if (trimmedRight.isEmpty || _isBlank(trimmedRight)) {
         if (!lastWasBlank) {
           buffer.write('\n');
           spans.add(
