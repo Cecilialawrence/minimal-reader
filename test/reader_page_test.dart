@@ -180,25 +180,28 @@ void main() {
 
     expect(find.textContaining('滚动 · 第 1/3 章'), findsOneWidget);
 
-    // 滚到第 1 章底部
-    final scrollable = tester.widget<SingleChildScrollView>(
-      find.byType(SingleChildScrollView),
+    // 连续滚动模式：第 2 章已无缝拼接在下方，平滑下滑即可自然进入第 2 章
+    final scrollable = tester.widget<CustomScrollView>(
+      find.byType(CustomScrollView),
     );
     final controller = scrollable.controller!;
-    controller.jumpTo(controller.position.maxScrollExtent);
-    await tester.pumpAndSettle();
+    expect(controller.position.maxScrollExtent, greaterThan(400));
 
-    // 在章末继续上滑 → 自动进入第 2 章开头
-    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -300));
-    await tester.pumpAndSettle();
+    // 平滑持续向下滚动直至进入第 2 章
+    for (var i = 0; i < 8; i++) {
+      if (find.textContaining('滚动 · 第 2/3 章').evaluate().isNotEmpty) break;
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -450));
+      await tester.pumpAndSettle();
+    }
     expect(find.textContaining('滚动 · 第 2/3 章'), findsOneWidget);
-    expect(controller.offset, lessThan(20));
 
-    // 在第 2 章章首继续下拉 → 自动回到第 1 章末尾
-    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, 300));
-    await tester.pumpAndSettle();
+    // 再平滑向上滚动即可自然回到第 1 章
+    for (var i = 0; i < 10; i++) {
+      if (find.textContaining('滚动 · 第 1/3 章').evaluate().isNotEmpty) break;
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 450));
+      await tester.pumpAndSettle();
+    }
     expect(find.textContaining('滚动 · 第 1/3 章'), findsOneWidget);
-    expect(controller.offset, greaterThan(controller.position.maxScrollExtent * 0.8));
   });
 
   testWidgets('滑动翻页后进度落盘，重开回到同一页', (tester) async {
@@ -276,16 +279,16 @@ void main() {
     await tester.tap(find.text('完成'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(SingleChildScrollView), findsOneWidget);
+    expect(find.byType(CustomScrollView), findsOneWidget);
     expect(find.textContaining('滚动 · 第'), findsOneWidget);
 
     // 向下大幅滚动，使进度显著大于 0
-    final scrollable = tester.widget<SingleChildScrollView>(
-      find.byType(SingleChildScrollView),
+    final scrollable = tester.widget<CustomScrollView>(
+      find.byType(CustomScrollView),
     );
     final controller = scrollable.controller!;
     expect(controller.position.maxScrollExtent, greaterThan(200));
-    controller.jumpTo(controller.position.maxScrollExtent * 0.5);
+    controller.jumpTo(400);
     await tester.pumpAndSettle();
 
     // 触发 dispose（模拟用户点击返回键正常退出）
@@ -293,7 +296,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final saved = await db.select(db.readingProgressEntries).getSingle();
-    expect(saved.charOffset, greaterThan(500),
+    expect(saved.charOffset, greaterThan(100),
         reason: 'dispose 必须在销毁 ScrollController 前保存快照，不能覆写为 0');
   });
 
@@ -308,14 +311,14 @@ void main() {
     await tester.pumpWidget(buildReader());
     await tester.pumpAndSettle();
 
-    final scrollable = find.byType(SingleChildScrollView);
+    final scrollable = find.byType(CustomScrollView);
     expect(scrollable, findsOneWidget);
 
     // 向下滚动一段距离
     await tester.drag(scrollable, const Offset(0, -600));
     await tester.pumpAndSettle();
     final beforeTap =
-        tester.widget<SingleChildScrollView>(scrollable).controller!.offset;
+        tester.widget<CustomScrollView>(scrollable).controller!.offset;
     expect(beforeTap, greaterThan(200));
 
     // 点击屏幕中央呼出菜单栏：滚动位置不应被重置为 0
@@ -323,14 +326,14 @@ void main() {
     await tester.tapAt(center);
     await tester.pumpAndSettle();
     final afterShow =
-        tester.widget<SingleChildScrollView>(scrollable).controller!.offset;
+        tester.widget<CustomScrollView>(scrollable).controller!.offset;
     expect(afterShow, closeTo(beforeTap, 20));
 
     // 再点屏幕中央收起菜单栏：滚动位置依然保持
     await tester.tapAt(center);
     await tester.pumpAndSettle();
     final afterHide =
-        tester.widget<SingleChildScrollView>(scrollable).controller!.offset;
+        tester.widget<CustomScrollView>(scrollable).controller!.offset;
     expect(afterHide, closeTo(beforeTap, 20));
   });
 

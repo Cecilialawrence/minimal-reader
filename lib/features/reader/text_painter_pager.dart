@@ -21,11 +21,12 @@ class TextPainterPager {
     required double maxWidth,
     required double maxHeight,
     required TextScaler textScaler,
+    TextAlign textAlign = TextAlign.justify,
     String? cacheKey,
   }) {
     final key = cacheKey == null
         ? null
-        : '$cacheKey|${text.length}|${text.isEmpty ? 0 : text.hashCode}';
+        : '$cacheKey|${textAlign.name}|${text.length}|${text.isEmpty ? 0 : text.hashCode}';
     if (key != null) {
       final hit = _cache.remove(key);
       if (hit != null) {
@@ -36,7 +37,7 @@ class TextPainterPager {
 
     final painter = TextPainter(
       textDirection: TextDirection.ltr,
-      textAlign: TextAlign.left,
+      textAlign: textAlign,
       textScaler: textScaler,
     );
     try {

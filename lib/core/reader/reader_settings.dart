@@ -6,8 +6,23 @@ enum ReaderMode {
   /// 左右分页：点按左右两侧或左右滑动翻页。
   paged,
 
-  /// 上下滚动：连续长页，符合网页/漫画式阅读习惯。
+  /// 上下滚动：连续长页，符合静读天下式无缝滚动习惯。
   scroll,
+}
+
+/// 阅读字体风格。
+enum ReaderFont {
+  /// 系统默认无衬线（黑体 / MiSans）
+  system,
+
+  /// 经典衬线宋体（纸质书排印感）
+  serif,
+
+  /// 轻盈细黑（柔和不刺眼）
+  light,
+
+  /// 优雅楷体（若系统未内置楷体则优雅回落宋体）
+  kai,
 }
 
 /// 阅读设置：纯数据 + 字符串序列化，可脱离 Flutter 单元测试。
@@ -18,40 +33,59 @@ class ReaderSettings {
   const ReaderSettings({
     this.fontSize = defaultFontSize,
     this.lineHeight = defaultLineHeight,
+    this.letterSpacing = defaultLetterSpacing,
     this.theme = ReaderTheme.light,
     this.mode = ReaderMode.paged,
+    this.font = ReaderFont.serif,
+    this.firstLineIndent = true,
   });
 
   static const double defaultFontSize = 18;
   static const double defaultLineHeight = 1.7;
+  static const double defaultLetterSpacing = 0.4;
   static const double minFontSize = 14;
   static const double maxFontSize = 30;
   static const double fontSizeStep = 2;
   static const double minLineHeight = 1.2;
   static const double maxLineHeight = 2.4;
   static const double lineHeightStep = 0.1;
+  static const double minLetterSpacing = 0.0;
+  static const double maxLetterSpacing = 2.0;
+  static const double letterSpacingStep = 0.2;
 
   static const String keyFontSize = 'reader.fontSize';
   static const String keyLineHeight = 'reader.lineHeight';
+  static const String keyLetterSpacing = 'reader.letterSpacing';
   static const String keyTheme = 'reader.theme';
   static const String keyMode = 'reader.mode';
+  static const String keyFont = 'reader.font';
+  static const String keyFirstLineIndent = 'reader.firstLineIndent';
 
   final double fontSize;
   final double lineHeight;
+  final double letterSpacing;
   final ReaderTheme theme;
   final ReaderMode mode;
+  final ReaderFont font;
+  final bool firstLineIndent;
 
   ReaderSettings copyWith({
     double? fontSize,
     double? lineHeight,
+    double? letterSpacing,
     ReaderTheme? theme,
     ReaderMode? mode,
+    ReaderFont? font,
+    bool? firstLineIndent,
   }) {
     return ReaderSettings(
       fontSize: fontSize ?? this.fontSize,
       lineHeight: lineHeight ?? this.lineHeight,
+      letterSpacing: letterSpacing ?? this.letterSpacing,
       theme: theme ?? this.theme,
       mode: mode ?? this.mode,
+      font: font ?? this.font,
+      firstLineIndent: firstLineIndent ?? this.firstLineIndent,
     );
   }
 
@@ -59,6 +93,8 @@ class ReaderSettings {
   bool get canDecreaseFont => fontSize > minFontSize;
   bool get canIncreaseLine => lineHeight < maxLineHeight;
   bool get canDecreaseLine => lineHeight > minLineHeight;
+  bool get canIncreaseLetterSpacing => letterSpacing < maxLetterSpacing;
+  bool get canDecreaseLetterSpacing => letterSpacing > minLetterSpacing;
 
   ReaderSettings increasedFont() => copyWith(
         fontSize: _clampRound(fontSize + fontSizeStep, minFontSize, maxFontSize),
@@ -69,29 +105,59 @@ class ReaderSettings {
       );
 
   ReaderSettings increasedLine() => copyWith(
-        lineHeight: _clampRound(lineHeight + lineHeightStep, minLineHeight, maxLineHeight),
+        lineHeight:
+            _clampRound(lineHeight + lineHeightStep, minLineHeight, maxLineHeight),
       );
 
   ReaderSettings decreasedLine() => copyWith(
-        lineHeight: _clampRound(lineHeight - lineHeightStep, minLineHeight, maxLineHeight),
+        lineHeight:
+            _clampRound(lineHeight - lineHeightStep, minLineHeight, maxLineHeight),
+      );
+
+  ReaderSettings increasedLetterSpacing() => copyWith(
+        letterSpacing: _clampRound(
+          letterSpacing + letterSpacingStep,
+          minLetterSpacing,
+          maxLetterSpacing,
+        ),
+      );
+
+  ReaderSettings decreasedLetterSpacing() => copyWith(
+        letterSpacing: _clampRound(
+          letterSpacing - letterSpacingStep,
+          minLetterSpacing,
+          maxLetterSpacing,
+        ),
       );
 
   Map<String, String> toMap() => {
         keyFontSize: fontSize.toString(),
         keyLineHeight: lineHeight.toString(),
+        keyLetterSpacing: letterSpacing.toString(),
         keyTheme: theme.name,
         keyMode: mode.name,
+        keyFont: font.name,
+        keyFirstLineIndent: firstLineIndent ? '1' : '0',
       };
 
   /// 从 Settings 表的键值解析；任何异常输入都回落默认值。
   static ReaderSettings fromMap(Map<String, String> map) {
     final size = double.tryParse(map[keyFontSize] ?? '');
     final line = double.tryParse(map[keyLineHeight] ?? '');
+    final spacing = double.tryParse(map[keyLetterSpacing] ?? '');
     final themeName = map[keyTheme];
     final modeName = map[keyMode];
+    final fontName = map[keyFont];
+    final indentRaw = map[keyFirstLineIndent];
     return ReaderSettings(
       fontSize: _clampRound(size ?? defaultFontSize, minFontSize, maxFontSize),
-      lineHeight: _clampRound(line ?? defaultLineHeight, minLineHeight, maxLineHeight),
+      lineHeight:
+          _clampRound(line ?? defaultLineHeight, minLineHeight, maxLineHeight),
+      letterSpacing: _clampRound(
+        spacing ?? defaultLetterSpacing,
+        minLetterSpacing,
+        maxLetterSpacing,
+      ),
       theme: ReaderTheme.values.firstWhere(
         (t) => t.name == themeName,
         orElse: () => ReaderTheme.light,
@@ -100,6 +166,11 @@ class ReaderSettings {
         (m) => m.name == modeName,
         orElse: () => ReaderMode.paged,
       ),
+      font: ReaderFont.values.firstWhere(
+        (f) => f.name == fontName,
+        orElse: () => ReaderFont.serif,
+      ),
+      firstLineIndent: indentRaw == null ? true : indentRaw != '0',
     );
   }
 
@@ -114,13 +185,26 @@ class ReaderSettings {
       other is ReaderSettings &&
       other.fontSize == fontSize &&
       other.lineHeight == lineHeight &&
+      other.letterSpacing == letterSpacing &&
       other.theme == theme &&
-      other.mode == mode;
+      other.mode == mode &&
+      other.font == font &&
+      other.firstLineIndent == firstLineIndent;
 
   @override
-  int get hashCode => Object.hash(fontSize, lineHeight, theme, mode);
+  int get hashCode => Object.hash(
+        fontSize,
+        lineHeight,
+        letterSpacing,
+        theme,
+        mode,
+        font,
+        firstLineIndent,
+      );
 
   @override
   String toString() => 'ReaderSettings(fontSize: $fontSize, '
-      'lineHeight: $lineHeight, theme: ${theme.name}, mode: ${mode.name})';
+      'lineHeight: $lineHeight, letterSpacing: $letterSpacing, '
+      'theme: ${theme.name}, mode: ${mode.name}, font: ${font.name}, '
+      'indent: $firstLineIndent)';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_reader/core/reader/reader_settings.dart';
+import 'package:minimal_reader/core/reader/text_formatter.dart';
 
 void main() {
   group('ReaderSettings 序列化', () {
@@ -68,6 +69,35 @@ void main() {
       final settings = const ReaderSettings().copyWith(theme: ReaderTheme.dark);
       expect(settings.fontSize, ReaderSettings.defaultFontSize);
       expect(settings.lineHeight, ReaderSettings.defaultLineHeight);
+    });
+
+    test('字体、字距与段首缩进可往返持久化', () {
+      final custom = const ReaderSettings()
+          .copyWith(font: ReaderFont.kai, firstLineIndent: false)
+          .increasedLetterSpacing();
+      final restored = ReaderSettings.fromMap(custom.toMap());
+      expect(restored.font, ReaderFont.kai);
+      expect(restored.firstLineIndent, isFalse);
+      expect(restored.letterSpacing, 0.6);
+    });
+  });
+
+  group('TextFormatter 段首空两格', () {
+    test('正文统一段首空两格，章节标题与场景分隔符不缩进', () {
+      const raw = '第一章 相遇\n  第一段正文。\n\n\u3000\u3000\u3000第二段正文。\n◇ ◇ ◇\n「你好。」';
+      final formatted = TextFormatter.formatChapter(
+        raw,
+        indent: true,
+        chapterTitle: '第一章 相遇',
+      );
+      expect(
+        formatted,
+        '第一章 相遇\n\u3000\u3000第一段正文。\n\n\u3000\u3000第二段正文。\n◇ ◇ ◇\n\u3000\u3000「你好。」',
+      );
+      expect(
+        TextFormatter.formatChapter(raw, indent: false),
+        raw,
+      );
     });
   });
 }

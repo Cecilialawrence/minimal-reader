@@ -11,6 +11,7 @@ import '../../core/import/book_importer.dart';
 import '../../core/reader/paginator.dart';
 import '../../core/reader/reader_settings.dart';
 import '../../core/reader/reading_position.dart';
+import '../../core/reader/text_formatter.dart';
 import '../../platform/book_text_loader.dart';
 import 'catalog_sheet.dart';
 import 'reader_palette.dart';
@@ -55,11 +56,11 @@ class ReaderPage extends StatefulWidget {
 
 class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   static const EdgeInsets _padding =
-      EdgeInsets.symmetric(horizontal: 20, vertical: 16);
+      EdgeInsets.symmetric(horizontal: 22, vertical: 16);
   static const double _turnZoneRatio = 0.3;
-  static const int _maxCachedChapters = 10;
+  static const int _maxCachedChapters = 16;
   static const double _pagedSwipeThreshold = 48.0;
-  static const double _scrollSwipeThreshold = 56.0;
+  static const double _scrollExtendThreshold = 1000.0;
 
   late Book _book = widget.book;
   int get _bookId => _book.id;
@@ -85,6 +86,14 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   PageController? _controller;
 
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey _scrollViewportKey = GlobalKey();
+  static const ValueKey<String> _scrollCenterKey =
+      ValueKey<String>('scroll_center');
+  int _scrollBaseChapter = 0;
+  final List<int> _scrollBefore = <int>[];
+  final List<int> _scrollAfter = <int>[];
+  final Map<int, GlobalKey> _scrollChapterKeys = <int, GlobalKey>{};
+  final Set<int> _scrollLoadingChapters = <int>{};
   bool _scrollRestored = false;
   Timer? _scrollSaveTimer;
   int _loadEpoch = 0;
@@ -98,11 +107,40 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
 
   ReaderPalette get _palette => ReaderPalette.of(_settings.theme);
 
-  TextStyle _styleFor(ReaderPalette palette) => TextStyle(
-        fontSize: _settings.fontSize,
-        height: _settings.lineHeight,
-        color: palette.foreground,
+  TextStyle _styleFor(ReaderPalette palette) => applyReaderFont(
+        TextStyle(
+          fontSize: _settings.fontSize,
+          height: _settings.lineHeight,
+          letterSpacing: _settings.letterSpacing,
+          color: palette.foreground,
+        ),
+        _settings.font,
       );
+
+  /// 经中文段首缩进排版后的显示文本（不修改原始字节偏移）。
+  String _displayChapterText(int index) {
+    final raw = _chapterTextAt(index);
+    if (index < 0 || index >= _chapters.length) return raw;
+    return TextFormatter.formatChapter(
+      raw,
+      indent: _settings.firstLineIndent,
+      chapterTitle: _chapters[index].title,
+    );
+  }
+
+  void _resetScrollWindow(int baseChapter) {
+    _scrollBaseChapter = baseChapter;
+    _scrollBefore.clear();
+    _scrollAfter
+      ..clear()
+      ..add(baseChapter);
+    _scrollChapterKeys.clear();
+    _scrollLoadingChapters.clear();
+    _scrollRestored = false;
+  }
+
+  GlobalKey _keyForScrollChapter(int chapterIdx) =>
+      _scrollChapterKeys.putIfAbsent(chapterIdx, GlobalKey.new);
 
   @override
   void initState() {
@@ -268,7 +306,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
         _settings = settings;
         _pages = const [];
         _layoutKey = null;
-        _scrollRestored = false;
+        _resetScrollWindow(index);
         _loading = false;
         _loadingChapter = false;
         _error = null;
@@ -305,6 +343,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     final key = '${_book.id}|${_book.encoding}|'
         '${contentWidth.toStringAsFixed(1)}|${contentHeight.toStringAsFixed(1)}|'
         '$_chapterIndex|${_settings.fontSize}|${_settings.lineHeight}|'
+        '${_settings.letterSpacing}|${_settings.font.name}|'
+        '${_settings.firstLineIndent}|'
         '${style.fontFamily ?? ''}|${scaler.scale(1.0).toStringAsFixed(3)}';
     if (key == _layoutKey) return;
     _layoutKey = key;
@@ -321,8 +361,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     TextScaler scaler,
     String cacheKey,
   ) {
-    final chapterText = _cachedChapterText(_chapterIndex);
-    if (chapterText == null) return;
+    if (_cachedChapterText(_chapterIndex) == null) return;
+    final chapterText = _displayChapterText(_chapterIndex);
 
     final preserve = _pendingOffset ??
         (_pages.isEmpty || _pageIndex >= _pages.length
@@ -336,6 +376,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       maxWidth: width,
       maxHeight: height,
       textScaler: scaler,
+      textAlign: TextAlign.justify,
       cacheKey: cacheKey,
     );
 
@@ -363,7 +404,13 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     unawaited(_saveProgress());
   }
 
-  // ---------- 滚动模式 ----------
+  // ---------- 连续无缝滚动模式（参照静读天下） ----------
+
+  double? _viewportTopGlobal() {
+    final obj = _scrollViewportKey.currentContext?.findRenderObject();
+    if (obj is! RenderBox || !obj.hasSize) return null;
+    return obj.localToGlobal(Offset.zero).dy;
+  }
 
   void _restoreScrollIfNeeded() {
     if (_settings.mode != ReaderMode.scroll ||
@@ -372,32 +419,144 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       return;
     }
     if (!_scrollController.hasClients) return;
-    _scrollRestored = true;
-
-    final chapterText = _chapterTextAt(_chapterIndex);
+    final chapterText = _displayChapterText(_scrollBaseChapter);
     final target = (_pendingOffset ?? 0).clamp(0, chapterText.length);
     _pendingOffset = null;
-    if (chapterText.isEmpty) return;
+    _scrollRestored = true;
 
-    final max = _scrollController.position.maxScrollExtent;
-    final ratio = target / chapterText.length;
-    _scrollController.jumpTo((ratio * max).clamp(0.0, max));
+    final baseObj =
+        _scrollChapterKeys[_scrollBaseChapter]?.currentContext?.findRenderObject();
+    final baseHeight = (baseObj is RenderBox && baseObj.hasSize)
+        ? baseObj.size.height
+        : _scrollController.position.maxScrollExtent;
+
+    if (chapterText.isNotEmpty && baseHeight > 0) {
+      final ratio = target / chapterText.length;
+      final pos = _scrollController.position;
+      final jumpTarget =
+          (ratio * baseHeight).clamp(pos.minScrollExtent, pos.maxScrollExtent);
+      _scrollController.jumpTo(jumpTarget);
+    }
     _lastKnownOffset = target;
     unawaited(_saveProgress());
+    _maybeExtendScrollWindow();
+  }
+
+  void _maybeExtendScrollWindow() {
+    if (_settings.mode != ReaderMode.scroll ||
+        !_scrollRestored ||
+        !_scrollController.hasClients ||
+        _chapters.isEmpty) {
+      return;
+    }
+    final pos = _scrollController.position;
+    final epoch = _loadEpoch;
+
+    // 接近底部：静默预加载并无缝拼接下一章
+    if (_scrollAfter.isNotEmpty &&
+        pos.maxScrollExtent - pos.pixels < _scrollExtendThreshold) {
+      final nextIdx = _scrollAfter.last + 1;
+      if (nextIdx < _chapters.length &&
+          !_scrollLoadingChapters.contains(nextIdx)) {
+        _scrollLoadingChapters.add(nextIdx);
+        unawaited(_appendScrollChapter(nextIdx, epoch));
+      }
+    }
+
+    // 接近顶部：静默预加载并无缝拼接上一章到 center 上方（零跳动）
+    final firstIdx =
+        _scrollBefore.isEmpty ? _scrollBaseChapter : _scrollBefore.last;
+    if (firstIdx > 0 &&
+        pos.pixels - pos.minScrollExtent < _scrollExtendThreshold) {
+      final prevIdx = firstIdx - 1;
+      if (!_scrollLoadingChapters.contains(prevIdx)) {
+        _scrollLoadingChapters.add(prevIdx);
+        unawaited(_prependScrollChapter(prevIdx, epoch));
+      }
+    }
+  }
+
+  Future<void> _appendScrollChapter(int chapterIdx, int epoch) async {
+    try {
+      await _ensureChapterLoaded(chapterIdx, epoch);
+      if (!mounted || epoch != _loadEpoch) return;
+      if (_scrollAfter.contains(chapterIdx)) return;
+      setState(() => _scrollAfter.add(chapterIdx));
+    } catch (_) {
+      // 预加载失败不打断当前阅读
+    } finally {
+      _scrollLoadingChapters.remove(chapterIdx);
+    }
+  }
+
+  Future<void> _prependScrollChapter(int chapterIdx, int epoch) async {
+    try {
+      await _ensureChapterLoaded(chapterIdx, epoch);
+      if (!mounted || epoch != _loadEpoch) return;
+      if (_scrollBefore.contains(chapterIdx)) return;
+      setState(() => _scrollBefore.add(chapterIdx));
+    } catch (_) {
+      // 预加载失败不打断当前阅读
+    } finally {
+      _scrollLoadingChapters.remove(chapterIdx);
+    }
+  }
+
+  void _syncActiveScrollChapter() {
+    if (_settings.mode != ReaderMode.scroll || !_scrollRestored) return;
+    final viewportTop = _viewportTopGlobal();
+    if (viewportTop == null) return;
+    final probeY = viewportTop + 28.0;
+
+    final ordered = <int>[..._scrollBefore.reversed, ..._scrollAfter];
+    int? active;
+    for (final idx in ordered) {
+      final obj = _scrollChapterKeys[idx]?.currentContext?.findRenderObject();
+      if (obj is! RenderBox || !obj.hasSize) continue;
+      final top = obj.localToGlobal(Offset.zero).dy;
+      final bottom = top + obj.size.height;
+      if (top <= probeY && bottom > probeY) {
+        active = idx;
+        break;
+      }
+      if (top <= probeY) {
+        active = idx;
+      }
+    }
+    if (active != null && active != _chapterIndex) {
+      setState(() => _chapterIndex = active!);
+    }
   }
 
   int _currentCharOffset() {
     if (_settings.mode == ReaderMode.scroll) {
-      final chapterText = _chapterTextAt(_chapterIndex);
+      final chapterText = _displayChapterText(_chapterIndex);
       if (chapterText.isEmpty) return 0;
       if (!_scrollController.hasClients || !_scrollRestored) {
         return (_pendingOffset ?? _lastKnownOffset).clamp(0, chapterText.length);
       }
-      final max = _scrollController.position.maxScrollExtent;
-      if (max <= 0) return 0;
-      return (_scrollController.offset / max * chapterText.length)
-          .round()
-          .clamp(0, chapterText.length);
+      final obj =
+          _scrollChapterKeys[_chapterIndex]?.currentContext?.findRenderObject();
+      if (_chapterIndex == _scrollBaseChapter &&
+          obj is RenderBox &&
+          obj.attached &&
+          obj.hasSize &&
+          obj.size.height > 0) {
+        final ratio =
+            (_scrollController.position.pixels / obj.size.height).clamp(0.0, 1.0);
+        return (ratio * chapterText.length).round().clamp(0, chapterText.length);
+      }
+      final viewportTop = _viewportTopGlobal();
+      if (viewportTop != null &&
+          obj is RenderBox &&
+          obj.attached &&
+          obj.hasSize &&
+          obj.size.height > 0) {
+        final top = obj.localToGlobal(Offset.zero).dy;
+        final ratio = ((viewportTop - top) / obj.size.height).clamp(0.0, 1.0);
+        return (ratio * chapterText.length).round().clamp(0, chapterText.length);
+      }
+      return _lastKnownOffset.clamp(0, chapterText.length);
     }
     if (_pages.isEmpty || _pageIndex >= _pages.length) {
       return _pendingOffset ?? _lastKnownOffset;
@@ -407,6 +566,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
 
   void _scheduleScrollSave() {
     if (!_scrollRestored) return;
+    _syncActiveScrollChapter();
+    _maybeExtendScrollWindow();
     _lastKnownOffset = _currentCharOffset();
     _scrollSaveTimer?.cancel();
     _scrollSaveTimer = Timer(const Duration(milliseconds: 500), () {
@@ -416,20 +577,14 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
 
   void _scrollPage(double direction, double viewportHeight) {
     if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
     final step = (viewportHeight * 0.8).clamp(100.0, viewportHeight);
-    final max = _scrollController.position.maxScrollExtent;
-    final target = (_scrollController.offset + direction * step).clamp(0.0, max);
-    if ((target - _scrollController.offset).abs() < 1) {
-      if (direction > 0 && _chapterIndex < _chapters.length - 1) {
-        unawaited(_jumpToChapter(_chapterIndex + 1));
-      } else if (direction < 0 && _chapterIndex > 0) {
-        unawaited(_jumpToChapter(_chapterIndex - 1, toLastPage: true));
-      }
-      return;
-    }
+    final target = (pos.pixels + direction * step)
+        .clamp(pos.minScrollExtent, pos.maxScrollExtent);
+    if ((target - pos.pixels).abs() < 1) return;
     unawaited(_scrollController.animateTo(
       target,
-      duration: const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 220),
       curve: Curves.easeOut,
     ));
   }
@@ -546,7 +701,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       _layoutKey = null;
       _pendingOffset = toLastPage ? 1 << 30 : 0;
       _lastKnownOffset = 0;
-      _scrollRestored = false;
+      _resetScrollWindow(index);
       _loadingChapter = cached == null;
       if (_settings.mode == ReaderMode.paged) {
         _controller?.dispose();
@@ -628,6 +783,9 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     if (next == _settings) return;
     final repaginate = next.fontSize != _settings.fontSize ||
         next.lineHeight != _settings.lineHeight ||
+        next.letterSpacing != _settings.letterSpacing ||
+        next.font != _settings.font ||
+        next.firstLineIndent != _settings.firstLineIndent ||
         next.mode != _settings.mode;
 
     final preserveOffset =
@@ -638,7 +796,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       if (preserveOffset != null) {
         _pendingOffset = preserveOffset;
         _lastKnownOffset = preserveOffset;
-        _scrollRestored = false;
+        _resetScrollWindow(_chapterIndex);
       }
       if (repaginate) {
         _layoutKey = null;
@@ -901,7 +1059,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     if (_pages.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
-    final chapterText = _chapterTextAt(_chapterIndex);
+    final chapterText = _displayChapterText(_chapterIndex);
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) => _handleEdgeBoundaryNotification(
         notification,
@@ -924,10 +1082,14 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
             padding: _padding,
             child: Align(
               alignment: Alignment.topLeft,
-              child: Text(
-                chapterText.substring(start, end),
-                style: _styleFor(palette),
-                textScaler: scaler,
+              child: SizedBox(
+                width: double.infinity,
+                child: Text(
+                  chapterText.substring(start, end),
+                  textAlign: TextAlign.justify,
+                  style: _styleFor(palette),
+                  textScaler: scaler,
+                ),
               ),
             ),
           );
@@ -936,63 +1098,138 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     );
   }
 
+  Widget _buildScrollChapterBlock(
+    int chapterIdx,
+    TextScaler scaler,
+    ReaderPalette palette,
+  ) {
+    final chapter = _chapters[chapterIdx];
+    final text = _displayChapterText(chapterIdx);
+    final isFirstBookChapter = chapterIdx == 0;
+    final isLastBookChapter = chapterIdx == _chapters.length - 1;
+    return KeyedSubtree(
+      key: _keyForScrollChapter(chapterIdx),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          _padding.left,
+          isFirstBookChapter ? _padding.top : 8,
+          _padding.right,
+          isLastBookChapter ? 36 : 24,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!isFirstBookChapter) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 12, bottom: 18),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Divider(
+                        color: palette.divider,
+                        thickness: 0.8,
+                        height: 1,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        '第 ${chapterIdx + 1}/${_chapters.length} 章',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: palette.secondary.withValues(alpha: 0.78),
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Divider(
+                        color: palette.divider,
+                        thickness: 0.8,
+                        height: 1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (!text.trimLeft().startsWith(chapter.title.trim()))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Text(
+                  chapter.title,
+                  style: _styleFor(palette).copyWith(
+                    fontSize: _settings.fontSize + 2,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                  ),
+                  textScaler: scaler,
+                ),
+              ),
+            Text(
+              text,
+              textAlign: TextAlign.justify,
+              style: _styleFor(palette),
+              textScaler: scaler,
+            ),
+            if (isLastBookChapter) ...[
+              const SizedBox(height: 28),
+              Center(
+                child: Text(
+                  '— 全书完 —',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: palette.secondary.withValues(alpha: 0.75),
+                    letterSpacing: 2,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildScroll(TextScaler scaler, ReaderPalette palette) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _restoreScrollIfNeeded();
     });
-    final chapterText = _chapterTextAt(_chapterIndex);
-    final hasPrev = _chapterIndex > 0;
-    final hasNext = _chapterIndex < _chapters.length - 1;
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
         if (notification is ScrollEndNotification) {
           _scrollSaveTimer?.cancel();
+          _syncActiveScrollChapter();
+          _maybeExtendScrollWindow();
           _lastKnownOffset = _currentCharOffset();
           unawaited(_saveProgress());
         } else if (notification is ScrollUpdateNotification) {
           _scheduleScrollSave();
         }
-        return _handleEdgeBoundaryNotification(
-          notification,
-          threshold: _scrollSwipeThreshold,
-        );
+        return false;
       },
-      child: SingleChildScrollView(
+      child: CustomScrollView(
+        key: _scrollViewportKey,
         controller: _scrollController,
+        center: _scrollCenterKey,
         physics: const AlwaysScrollableScrollPhysics(),
-        child: Padding(
-          padding: _padding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (hasPrev)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Center(
-                    child: Text(
-                      '下拉返回上一章末尾',
-                      style: TextStyle(fontSize: 12, color: palette.secondary),
-                    ),
-                  ),
-                ),
-              Text(
-                chapterText,
-                style: _styleFor(palette),
-                textScaler: scaler,
-              ),
-              const SizedBox(height: 28),
-              Center(
-                child: Text(
-                  hasNext
-                      ? '第 ${_chapterIndex + 1}/${_chapters.length} 章 · 继续上滑进入下一章'
-                      : '第 ${_chapterIndex + 1}/${_chapters.length} 章 · 已到全书末尾',
-                  style: TextStyle(fontSize: 12, color: palette.secondary),
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
+        slivers: [
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, i) =>
+                  _buildScrollChapterBlock(_scrollBefore[i], scaler, palette),
+              childCount: _scrollBefore.length,
+            ),
           ),
-        ),
+          SliverList(
+            key: _scrollCenterKey,
+            delegate: SliverChildBuilderDelegate(
+              (context, i) =>
+                  _buildScrollChapterBlock(_scrollAfter[i], scaler, palette),
+              childCount: _scrollAfter.length,
+            ),
+          ),
+        ],
       ),
     );
   }

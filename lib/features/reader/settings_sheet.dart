@@ -102,6 +102,50 @@ Future<void> showReaderSettingsSheet(
                               ? () => update(settings.increasedLine())
                               : null,
                         ),
+                        _stepperRow(
+                          label: '字距',
+                          value: settings.letterSpacing.toStringAsFixed(1),
+                          labelStyle: labelStyle,
+                          foreground: palette.foreground,
+                          onMinus: settings.canDecreaseLetterSpacing
+                              ? () => update(settings.decreasedLetterSpacing())
+                              : null,
+                          onPlus: settings.canIncreaseLetterSpacing
+                              ? () => update(settings.increasedLetterSpacing())
+                              : null,
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Text('段首空两格', style: labelStyle),
+                            const Spacer(),
+                            Switch(
+                              value: settings.firstLineIndent,
+                              onChanged: (v) => update(
+                                settings.copyWith(firstLineIndent: v),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text('字体', style: labelStyle),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            for (final font in ReaderFont.values)
+                              ChoiceChip(
+                                label: Text(
+                                  readerFontLabel(font),
+                                  style: readerFontPreviewStyle(font),
+                                ),
+                                selected: settings.font == font,
+                                onSelected: (_) =>
+                                    update(settings.copyWith(font: font)),
+                              ),
+                          ],
+                        ),
                         const SizedBox(height: 12),
                         Text('主题', style: labelStyle),
                         const SizedBox(height: 8),
@@ -192,6 +236,47 @@ Future<void> showReaderSettingsSheet(
 String _modeLabel(ReaderMode mode) => switch (mode) {
       ReaderMode.paged => '左右翻页',
       ReaderMode.scroll => '上下滚动',
+    };
+
+String readerFontLabel(ReaderFont font) => switch (font) {
+      ReaderFont.system => '系统黑体',
+      ReaderFont.serif => '经典宋体',
+      ReaderFont.light => '轻盈细黑',
+      ReaderFont.kai => '优雅楷体',
+    };
+
+TextStyle readerFontPreviewStyle(ReaderFont font) =>
+    applyReaderFont(const TextStyle(fontSize: 13), font);
+
+/// 把 [ReaderFont] 映射到 Android / 跨平台友好的字体族与回退链。
+TextStyle applyReaderFont(TextStyle base, ReaderFont font) => switch (font) {
+      ReaderFont.system => base,
+      ReaderFont.serif => base.copyWith(
+          fontFamily: 'serif',
+          fontFamilyFallback: const [
+            'Noto Serif CJK SC',
+            'Source Han Serif SC',
+            'Songti SC',
+            'STSong',
+            'SimSun',
+            'serif',
+          ],
+        ),
+      ReaderFont.light => base.copyWith(
+          fontFamily: 'sans-serif-light',
+          fontWeight: FontWeight.w300,
+        ),
+      ReaderFont.kai => base.copyWith(
+          fontFamily: 'LXGW WenKai',
+          fontFamilyFallback: const [
+            'Kaiti SC',
+            'STKaiti',
+            'KaiTi',
+            'FangSong',
+            'Noto Serif CJK SC',
+            'serif',
+          ],
+        ),
     };
 
 Widget _stepperRow({
