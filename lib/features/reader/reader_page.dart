@@ -14,6 +14,7 @@ import '../../core/reader/reading_position.dart';
 import '../../core/reader/text_formatter.dart';
 import '../../platform/book_text_loader.dart';
 import 'catalog_sheet.dart';
+import 'cjk_justified_text.dart';
 import 'reader_palette.dart';
 import 'settings_sheet.dart';
 import 'text_painter_pager.dart';
@@ -55,12 +56,15 @@ class ReaderPage extends StatefulWidget {
 }
 
 class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
-  static const EdgeInsets _padding =
-      EdgeInsets.symmetric(horizontal: 22, vertical: 16);
   static const double _turnZoneRatio = 0.3;
   static const int _maxCachedChapters = 16;
   static const double _pagedSwipeThreshold = 48.0;
   static const double _scrollExtendThreshold = 1000.0;
+
+  EdgeInsets get _padding => EdgeInsets.symmetric(
+        horizontal: _settings.horizontalMargin,
+        vertical: 16,
+      );
 
   late Book _book = widget.book;
   int get _bookId => _book.id;
@@ -343,7 +347,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     final key = '${_book.id}|${_book.encoding}|'
         '${contentWidth.toStringAsFixed(1)}|${contentHeight.toStringAsFixed(1)}|'
         '$_chapterIndex|${_settings.fontSize}|${_settings.lineHeight}|'
-        '${_settings.letterSpacing}|${_settings.font.name}|'
+        '${_settings.letterSpacing}|${_settings.paragraphSpacing}|'
+        '${_settings.horizontalMargin}|${_settings.font.name}|'
         '${_settings.firstLineIndent}|'
         '${style.fontFamily ?? ''}|${scaler.scale(1.0).toStringAsFixed(3)}';
     if (key == _layoutKey) return;
@@ -376,6 +381,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       maxWidth: width,
       maxHeight: height,
       textScaler: scaler,
+      paragraphSpacing: _settings.paragraphSpacing,
       textAlign: TextAlign.justify,
       cacheKey: cacheKey,
     );
@@ -784,6 +790,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     final repaginate = next.fontSize != _settings.fontSize ||
         next.lineHeight != _settings.lineHeight ||
         next.letterSpacing != _settings.letterSpacing ||
+        next.paragraphSpacing != _settings.paragraphSpacing ||
+        next.horizontalMargin != _settings.horizontalMargin ||
         next.font != _settings.font ||
         next.firstLineIndent != _settings.firstLineIndent ||
         next.mode != _settings.mode;
@@ -1078,17 +1086,21 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
           final slot = _pages[index];
           final start = slot.start.clamp(0, chapterText.length);
           final end = slot.end.clamp(start, chapterText.length);
+          final slice = chapterText.substring(start, end);
+          final continuesToNextPage =
+              end < chapterText.length && !slice.endsWith('\n');
           return Padding(
             padding: _padding,
             child: Align(
               alignment: Alignment.topLeft,
               child: SizedBox(
                 width: double.infinity,
-                child: Text(
-                  chapterText.substring(start, end),
-                  textAlign: TextAlign.justify,
+                child: CjkJustifiedText(
+                  text: slice,
                   style: _styleFor(palette),
                   textScaler: scaler,
+                  paragraphSpacing: _settings.paragraphSpacing,
+                  justifyLastLine: continuesToNextPage,
                 ),
               ),
             ),
@@ -1166,11 +1178,11 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                   textScaler: scaler,
                 ),
               ),
-            Text(
-              text,
-              textAlign: TextAlign.justify,
+            CjkJustifiedText(
+              text: text,
               style: _styleFor(palette),
               textScaler: scaler,
+              paragraphSpacing: _settings.paragraphSpacing,
             ),
             if (isLastBookChapter) ...[
               const SizedBox(height: 28),

@@ -71,19 +71,23 @@ void main() {
       expect(settings.lineHeight, ReaderSettings.defaultLineHeight);
     });
 
-    test('字体、字距与段首缩进可往返持久化', () {
+    test('字体、字距、段距、边距与段首缩进可往返持久化', () {
       final custom = const ReaderSettings()
           .copyWith(font: ReaderFont.kai, firstLineIndent: false)
-          .increasedLetterSpacing();
+          .increasedLetterSpacing()
+          .increasedParagraphSpacing()
+          .increasedHorizontalMargin();
       final restored = ReaderSettings.fromMap(custom.toMap());
       expect(restored.font, ReaderFont.kai);
       expect(restored.firstLineIndent, isFalse);
       expect(restored.letterSpacing, 0.6);
+      expect(restored.paragraphSpacing, 12);
+      expect(restored.horizontalMargin, 24);
     });
   });
 
   group('TextFormatter 段首空两格', () {
-    test('正文统一段首空两格，章节标题与场景分隔符不缩进', () {
+    test('正文统一段首空两格并去除多余空行，章节标题与场景分隔符不缩进', () {
       const raw = '第一章 相遇\n  第一段正文。\n\n\u3000\u3000\u3000第二段正文。\n◇ ◇ ◇\n「你好。」';
       final formatted = TextFormatter.formatChapter(
         raw,
@@ -92,11 +96,11 @@ void main() {
       );
       expect(
         formatted,
-        '第一章 相遇\n\u3000\u3000第一段正文。\n\n\u3000\u3000第二段正文。\n◇ ◇ ◇\n\u3000\u3000「你好。」',
+        '第一章 相遇\n\u3000\u3000第一段正文。\n\u3000\u3000第二段正文。\n◇ ◇ ◇\n\u3000\u3000「你好。」',
       );
       expect(
         TextFormatter.formatChapter(raw, indent: false),
-        raw,
+        '第一章 相遇\n第一段正文。\n第二段正文。\n◇ ◇ ◇\n「你好。」',
       );
     });
   });

@@ -114,6 +114,34 @@ Future<void> showReaderSettingsSheet(
                               ? () => update(settings.increasedLetterSpacing())
                               : null,
                         ),
+                        _stepperRow(
+                          label: '段距',
+                          value: settings.paragraphSpacing.toStringAsFixed(0),
+                          labelStyle: labelStyle,
+                          foreground: palette.foreground,
+                          onMinus: settings.canDecreaseParagraphSpacing
+                              ? () =>
+                                  update(settings.decreasedParagraphSpacing())
+                              : null,
+                          onPlus: settings.canIncreaseParagraphSpacing
+                              ? () =>
+                                  update(settings.increasedParagraphSpacing())
+                              : null,
+                        ),
+                        _stepperRow(
+                          label: '边距',
+                          value: settings.horizontalMargin.toStringAsFixed(0),
+                          labelStyle: labelStyle,
+                          foreground: palette.foreground,
+                          onMinus: settings.canDecreaseHorizontalMargin
+                              ? () =>
+                                  update(settings.decreasedHorizontalMargin())
+                              : null,
+                          onPlus: settings.canIncreaseHorizontalMargin
+                              ? () =>
+                                  update(settings.increasedHorizontalMargin())
+                              : null,
+                        ),
                         const SizedBox(height: 6),
                         Row(
                           children: [

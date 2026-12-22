@@ -21,12 +21,14 @@ class TextPainterPager {
     required double maxWidth,
     required double maxHeight,
     required TextScaler textScaler,
+    double paragraphSpacing = 10.0,
     TextAlign textAlign = TextAlign.justify,
     String? cacheKey,
   }) {
     final key = cacheKey == null
         ? null
-        : '$cacheKey|${textAlign.name}|${text.length}|${text.isEmpty ? 0 : text.hashCode}';
+        : '$cacheKey|${paragraphSpacing.toStringAsFixed(1)}|${textAlign.name}|'
+            '${text.length}|${text.isEmpty ? 0 : text.hashCode}';
     if (key != null) {
       final hit = _cache.remove(key);
       if (hit != null) {
@@ -37,14 +39,29 @@ class TextPainterPager {
 
     final painter = TextPainter(
       textDirection: TextDirection.ltr,
-      textAlign: textAlign,
+      textAlign: TextAlign.left,
       textScaler: textScaler,
     );
     try {
       double measure(String slice) {
-        painter.text = TextSpan(text: slice, style: style);
-        painter.layout(maxWidth: maxWidth);
-        return painter.height;
+        if (slice.isEmpty) return 0;
+        if (paragraphSpacing <= 0 || !slice.contains('\n')) {
+          painter.text = TextSpan(text: slice, style: style);
+          painter.layout(maxWidth: maxWidth);
+          return painter.height;
+        }
+        final paragraphs = slice.split('\n');
+        var total = 0.0;
+        var rendered = false;
+        for (final para in paragraphs) {
+          if (para.isEmpty) continue;
+          if (rendered) total += paragraphSpacing;
+          rendered = true;
+          painter.text = TextSpan(text: para, style: style);
+          painter.layout(maxWidth: maxWidth);
+          total += painter.height;
+        }
+        return total;
       }
 
       final pages =

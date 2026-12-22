@@ -34,6 +34,8 @@ class ReaderSettings {
     this.fontSize = defaultFontSize,
     this.lineHeight = defaultLineHeight,
     this.letterSpacing = defaultLetterSpacing,
+    this.paragraphSpacing = defaultParagraphSpacing,
+    this.horizontalMargin = defaultHorizontalMargin,
     this.theme = ReaderTheme.light,
     this.mode = ReaderMode.paged,
     this.font = ReaderFont.serif,
@@ -43,6 +45,8 @@ class ReaderSettings {
   static const double defaultFontSize = 18;
   static const double defaultLineHeight = 1.7;
   static const double defaultLetterSpacing = 0.4;
+  static const double defaultParagraphSpacing = 10;
+  static const double defaultHorizontalMargin = 20;
   static const double minFontSize = 14;
   static const double maxFontSize = 30;
   static const double fontSizeStep = 2;
@@ -52,10 +56,18 @@ class ReaderSettings {
   static const double minLetterSpacing = 0.0;
   static const double maxLetterSpacing = 2.0;
   static const double letterSpacingStep = 0.2;
+  static const double minParagraphSpacing = 0;
+  static const double maxParagraphSpacing = 24;
+  static const double paragraphSpacingStep = 2;
+  static const double minHorizontalMargin = 12;
+  static const double maxHorizontalMargin = 36;
+  static const double horizontalMarginStep = 4;
 
   static const String keyFontSize = 'reader.fontSize';
   static const String keyLineHeight = 'reader.lineHeight';
   static const String keyLetterSpacing = 'reader.letterSpacing';
+  static const String keyParagraphSpacing = 'reader.paragraphSpacing';
+  static const String keyHorizontalMargin = 'reader.horizontalMargin';
   static const String keyTheme = 'reader.theme';
   static const String keyMode = 'reader.mode';
   static const String keyFont = 'reader.font';
@@ -64,6 +76,8 @@ class ReaderSettings {
   final double fontSize;
   final double lineHeight;
   final double letterSpacing;
+  final double paragraphSpacing;
+  final double horizontalMargin;
   final ReaderTheme theme;
   final ReaderMode mode;
   final ReaderFont font;
@@ -73,6 +87,8 @@ class ReaderSettings {
     double? fontSize,
     double? lineHeight,
     double? letterSpacing,
+    double? paragraphSpacing,
+    double? horizontalMargin,
     ReaderTheme? theme,
     ReaderMode? mode,
     ReaderFont? font,
@@ -82,6 +98,8 @@ class ReaderSettings {
       fontSize: fontSize ?? this.fontSize,
       lineHeight: lineHeight ?? this.lineHeight,
       letterSpacing: letterSpacing ?? this.letterSpacing,
+      paragraphSpacing: paragraphSpacing ?? this.paragraphSpacing,
+      horizontalMargin: horizontalMargin ?? this.horizontalMargin,
       theme: theme ?? this.theme,
       mode: mode ?? this.mode,
       font: font ?? this.font,
@@ -95,6 +113,14 @@ class ReaderSettings {
   bool get canDecreaseLine => lineHeight > minLineHeight;
   bool get canIncreaseLetterSpacing => letterSpacing < maxLetterSpacing;
   bool get canDecreaseLetterSpacing => letterSpacing > minLetterSpacing;
+  bool get canIncreaseParagraphSpacing =>
+      paragraphSpacing < maxParagraphSpacing;
+  bool get canDecreaseParagraphSpacing =>
+      paragraphSpacing > minParagraphSpacing;
+  bool get canIncreaseHorizontalMargin =>
+      horizontalMargin < maxHorizontalMargin;
+  bool get canDecreaseHorizontalMargin =>
+      horizontalMargin > minHorizontalMargin;
 
   ReaderSettings increasedFont() => copyWith(
         fontSize: _clampRound(fontSize + fontSizeStep, minFontSize, maxFontSize),
@@ -130,10 +156,44 @@ class ReaderSettings {
         ),
       );
 
+  ReaderSettings increasedParagraphSpacing() => copyWith(
+        paragraphSpacing: _clampRound(
+          paragraphSpacing + paragraphSpacingStep,
+          minParagraphSpacing,
+          maxParagraphSpacing,
+        ),
+      );
+
+  ReaderSettings decreasedParagraphSpacing() => copyWith(
+        paragraphSpacing: _clampRound(
+          paragraphSpacing - paragraphSpacingStep,
+          minParagraphSpacing,
+          maxParagraphSpacing,
+        ),
+      );
+
+  ReaderSettings increasedHorizontalMargin() => copyWith(
+        horizontalMargin: _clampRound(
+          horizontalMargin + horizontalMarginStep,
+          minHorizontalMargin,
+          maxHorizontalMargin,
+        ),
+      );
+
+  ReaderSettings decreasedHorizontalMargin() => copyWith(
+        horizontalMargin: _clampRound(
+          horizontalMargin - horizontalMarginStep,
+          minHorizontalMargin,
+          maxHorizontalMargin,
+        ),
+      );
+
   Map<String, String> toMap() => {
         keyFontSize: fontSize.toString(),
         keyLineHeight: lineHeight.toString(),
         keyLetterSpacing: letterSpacing.toString(),
+        keyParagraphSpacing: paragraphSpacing.toString(),
+        keyHorizontalMargin: horizontalMargin.toString(),
         keyTheme: theme.name,
         keyMode: mode.name,
         keyFont: font.name,
@@ -145,6 +205,8 @@ class ReaderSettings {
     final size = double.tryParse(map[keyFontSize] ?? '');
     final line = double.tryParse(map[keyLineHeight] ?? '');
     final spacing = double.tryParse(map[keyLetterSpacing] ?? '');
+    final paraSpacing = double.tryParse(map[keyParagraphSpacing] ?? '');
+    final margin = double.tryParse(map[keyHorizontalMargin] ?? '');
     final themeName = map[keyTheme];
     final modeName = map[keyMode];
     final fontName = map[keyFont];
@@ -157,6 +219,16 @@ class ReaderSettings {
         spacing ?? defaultLetterSpacing,
         minLetterSpacing,
         maxLetterSpacing,
+      ),
+      paragraphSpacing: _clampRound(
+        paraSpacing ?? defaultParagraphSpacing,
+        minParagraphSpacing,
+        maxParagraphSpacing,
+      ),
+      horizontalMargin: _clampRound(
+        margin ?? defaultHorizontalMargin,
+        minHorizontalMargin,
+        maxHorizontalMargin,
       ),
       theme: ReaderTheme.values.firstWhere(
         (t) => t.name == themeName,
@@ -186,6 +258,8 @@ class ReaderSettings {
       other.fontSize == fontSize &&
       other.lineHeight == lineHeight &&
       other.letterSpacing == letterSpacing &&
+      other.paragraphSpacing == paragraphSpacing &&
+      other.horizontalMargin == horizontalMargin &&
       other.theme == theme &&
       other.mode == mode &&
       other.font == font &&
@@ -196,6 +270,8 @@ class ReaderSettings {
         fontSize,
         lineHeight,
         letterSpacing,
+        paragraphSpacing,
+        horizontalMargin,
         theme,
         mode,
         font,
@@ -205,6 +281,7 @@ class ReaderSettings {
   @override
   String toString() => 'ReaderSettings(fontSize: $fontSize, '
       'lineHeight: $lineHeight, letterSpacing: $letterSpacing, '
+      'paragraphSpacing: $paragraphSpacing, margin: $horizontalMargin, '
       'theme: ${theme.name}, mode: ${mode.name}, font: ${font.name}, '
       'indent: $firstLineIndent)';
 }
