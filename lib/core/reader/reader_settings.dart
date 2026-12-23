@@ -10,6 +10,15 @@ enum ReaderMode {
   scroll,
 }
 
+/// 阅读排版风格。
+enum ReaderLayoutStyle {
+  /// 中文书版（静读天下风格）：精确 2em 像素段首缩进、标点避头尾、逐字精确两端对齐。
+  cnBook,
+
+  /// 日轻清朗版：保留轻小说对话与场景节奏的宽松版式。
+  lightNovel,
+}
+
 /// 阅读字体风格。
 enum ReaderFont {
   /// 系统默认无衬线（黑体 / MiSans）
@@ -39,6 +48,7 @@ class ReaderSettings {
     this.theme = ReaderTheme.light,
     this.mode = ReaderMode.paged,
     this.font = ReaderFont.serif,
+    this.layoutStyle = ReaderLayoutStyle.cnBook,
     this.firstLineIndent = true,
   });
 
@@ -71,6 +81,7 @@ class ReaderSettings {
   static const String keyTheme = 'reader.theme';
   static const String keyMode = 'reader.mode';
   static const String keyFont = 'reader.font';
+  static const String keyLayoutStyle = 'reader.layoutStyle';
   static const String keyFirstLineIndent = 'reader.firstLineIndent';
 
   final double fontSize;
@@ -81,6 +92,7 @@ class ReaderSettings {
   final ReaderTheme theme;
   final ReaderMode mode;
   final ReaderFont font;
+  final ReaderLayoutStyle layoutStyle;
   final bool firstLineIndent;
 
   ReaderSettings copyWith({
@@ -92,6 +104,7 @@ class ReaderSettings {
     ReaderTheme? theme,
     ReaderMode? mode,
     ReaderFont? font,
+    ReaderLayoutStyle? layoutStyle,
     bool? firstLineIndent,
   }) {
     return ReaderSettings(
@@ -103,6 +116,7 @@ class ReaderSettings {
       theme: theme ?? this.theme,
       mode: mode ?? this.mode,
       font: font ?? this.font,
+      layoutStyle: layoutStyle ?? this.layoutStyle,
       firstLineIndent: firstLineIndent ?? this.firstLineIndent,
     );
   }
@@ -197,6 +211,7 @@ class ReaderSettings {
         keyTheme: theme.name,
         keyMode: mode.name,
         keyFont: font.name,
+        keyLayoutStyle: layoutStyle.name,
         keyFirstLineIndent: firstLineIndent ? '1' : '0',
       };
 
@@ -210,6 +225,7 @@ class ReaderSettings {
     final themeName = map[keyTheme];
     final modeName = map[keyMode];
     final fontName = map[keyFont];
+    final layoutName = map[keyLayoutStyle];
     final indentRaw = map[keyFirstLineIndent];
     return ReaderSettings(
       fontSize: _clampRound(size ?? defaultFontSize, minFontSize, maxFontSize),
@@ -242,6 +258,10 @@ class ReaderSettings {
         (f) => f.name == fontName,
         orElse: () => ReaderFont.serif,
       ),
+      layoutStyle: ReaderLayoutStyle.values.firstWhere(
+        (s) => s.name == layoutName,
+        orElse: () => ReaderLayoutStyle.cnBook,
+      ),
       firstLineIndent: indentRaw == null ? true : indentRaw != '0',
     );
   }
@@ -263,6 +283,7 @@ class ReaderSettings {
       other.theme == theme &&
       other.mode == mode &&
       other.font == font &&
+      other.layoutStyle == layoutStyle &&
       other.firstLineIndent == firstLineIndent;
 
   @override
@@ -275,6 +296,7 @@ class ReaderSettings {
         theme,
         mode,
         font,
+        layoutStyle,
         firstLineIndent,
       );
 
@@ -283,5 +305,5 @@ class ReaderSettings {
       'lineHeight: $lineHeight, letterSpacing: $letterSpacing, '
       'paragraphSpacing: $paragraphSpacing, margin: $horizontalMargin, '
       'theme: ${theme.name}, mode: ${mode.name}, font: ${font.name}, '
-      'indent: $firstLineIndent)';
+      'layout: ${layoutStyle.name}, indent: $firstLineIndent)';
 }

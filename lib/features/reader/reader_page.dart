@@ -15,6 +15,7 @@ import '../../core/reader/text_formatter.dart';
 import '../../platform/book_text_loader.dart';
 import 'catalog_sheet.dart';
 import 'cjk_justified_text.dart';
+import 'cn_book_typesetter.dart';
 import 'reader_palette.dart';
 import 'settings_sheet.dart';
 import 'text_painter_pager.dart';
@@ -122,12 +123,17 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       );
 
   /// 经中文段首缩进排版后的显示文本（不修改原始字节偏移）。
+  /// 中文书版（静读天下）采用像素级 2em 缩进，不在文本里插入 `\u3000\u3000`；
+  /// 日轻清朗版保留全角空格段首缩进与原有呼吸节奏。
   String _displayChapterText(int index) {
     final raw = _chapterTextAt(index);
     if (index < 0 || index >= _chapters.length) return raw;
+    final useCharIndent =
+        _settings.layoutStyle == ReaderLayoutStyle.lightNovel &&
+            _settings.firstLineIndent;
     return TextFormatter.formatChapter(
       raw,
-      indent: _settings.firstLineIndent,
+      indent: useCharIndent,
       chapterTitle: _chapters[index].title,
     );
   }
@@ -349,7 +355,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
         '$_chapterIndex|${_settings.fontSize}|${_settings.lineHeight}|'
         '${_settings.letterSpacing}|${_settings.paragraphSpacing}|'
         '${_settings.horizontalMargin}|${_settings.font.name}|'
-        '${_settings.firstLineIndent}|'
+        '${_settings.layoutStyle.name}|${_settings.firstLineIndent}|'
         '${style.fontFamily ?? ''}|${scaler.scale(1.0).toStringAsFixed(3)}';
     if (key == _layoutKey) return;
     _layoutKey = key;
@@ -382,6 +388,9 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       maxHeight: height,
       textScaler: scaler,
       paragraphSpacing: _settings.paragraphSpacing,
+      layoutStyle: _settings.layoutStyle,
+      firstLineIndent: _settings.firstLineIndent,
+      chapterTitle: _chapters[_chapterIndex].title,
       textAlign: TextAlign.justify,
       cacheKey: cacheKey,
     );
@@ -793,6 +802,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
         next.paragraphSpacing != _settings.paragraphSpacing ||
         next.horizontalMargin != _settings.horizontalMargin ||
         next.font != _settings.font ||
+        next.layoutStyle != _settings.layoutStyle ||
         next.firstLineIndent != _settings.firstLineIndent ||
         next.mode != _settings.mode;
 
@@ -1089,19 +1099,34 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
           final slice = chapterText.substring(start, end);
           final continuesToNextPage =
               end < chapterText.length && !slice.endsWith('\n');
+          final startsNewParagraph =
+              start == 0 || chapterText[start - 1] == '\n';
           return Padding(
             padding: _padding,
             child: Align(
               alignment: Alignment.topLeft,
               child: SizedBox(
                 width: double.infinity,
-                child: CjkJustifiedText(
-                  text: slice,
-                  style: _styleFor(palette),
-                  textScaler: scaler,
-                  paragraphSpacing: _settings.paragraphSpacing,
-                  justifyLastLine: continuesToNextPage,
-                ),
+                child: _settings.layoutStyle == ReaderLayoutStyle.cnBook
+                    ? CnBookJustifiedText(
+                        text: slice,
+                        style: _styleFor(palette),
+                        textScaler: scaler,
+                        paragraphSpacing: _settings.paragraphSpacing,
+                        firstLineIndent: _settings.firstLineIndent,
+                        chapterTitle: start == 0
+                            ? _chapters[_chapterIndex].title
+                            : null,
+                        indentFirstParagraph: startsNewParagraph,
+                        justifyLastLine: continuesToNextPage,
+                      )
+                    : CjkJustifiedText(
+                        text: slice,
+                        style: _styleFor(palette),
+                        textScaler: scaler,
+                        paragraphSpacing: _settings.paragraphSpacing,
+                        justifyLastLine: continuesToNextPage,
+                      ),
               ),
             ),
           );
@@ -1178,12 +1203,22 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                   textScaler: scaler,
                 ),
               ),
-            CjkJustifiedText(
-              text: text,
-              style: _styleFor(palette),
-              textScaler: scaler,
-              paragraphSpacing: _settings.paragraphSpacing,
-            ),
+            if (_settings.layoutStyle == ReaderLayoutStyle.cnBook)
+              CnBookJustifiedText(
+                text: text,
+                style: _styleFor(palette),
+                textScaler: scaler,
+                paragraphSpacing: _settings.paragraphSpacing,
+                firstLineIndent: _settings.firstLineIndent,
+                chapterTitle: chapter.title,
+              )
+            else
+              CjkJustifiedText(
+                text: text,
+                style: _styleFor(palette),
+                textScaler: scaler,
+                paragraphSpacing: _settings.paragraphSpacing,
+              ),
             if (isLastBookChapter) ...[
               const SizedBox(height: 28),
               Center(

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:minimal_reader/core/reader/reader_settings.dart';
 import 'package:minimal_reader/core/reader/text_formatter.dart';
+import 'package:minimal_reader/features/reader/cn_book_typesetter.dart';
 
 void main() {
   group('ReaderSettings 序列化', () {
@@ -71,14 +73,19 @@ void main() {
       expect(settings.lineHeight, ReaderSettings.defaultLineHeight);
     });
 
-    test('字体、字距、段距、边距与段首缩进可往返持久化', () {
+    test('字体、排版风格、字距、段距、边距与段首缩进可往返持久化', () {
       final custom = const ReaderSettings()
-          .copyWith(font: ReaderFont.kai, firstLineIndent: false)
+          .copyWith(
+            font: ReaderFont.kai,
+            layoutStyle: ReaderLayoutStyle.lightNovel,
+            firstLineIndent: false,
+          )
           .increasedLetterSpacing()
           .increasedParagraphSpacing()
           .increasedHorizontalMargin();
       final restored = ReaderSettings.fromMap(custom.toMap());
       expect(restored.font, ReaderFont.kai);
+      expect(restored.layoutStyle, ReaderLayoutStyle.lightNovel);
       expect(restored.firstLineIndent, isFalse);
       expect(restored.letterSpacing, 0.6);
       expect(restored.paragraphSpacing, 12);
@@ -102,6 +109,43 @@ void main() {
         TextFormatter.formatChapter(raw, indent: false),
         '第一章 相遇\n第一段正文。\n第二段正文。\n◇ ◇ ◇\n「你好。」',
       );
+    });
+  });
+
+  group('CnBookTypesetter 静读天下中文排版引擎', () {
+    test('tokenize 保留英文整词与数字不拆散', () {
+      final tokens = CnBookTypesetter.tokenize('第1章 Hello2026世界！');
+      expect(tokens, ['第', '1', '章', ' ', 'Hello2026', '世', '界', '！']);
+    });
+
+    testWidgets('段首 2em 像素缩进在多段间严格一致且末字贴齐右缘', (tester) async {
+      const style = TextStyle(fontSize: 18, height: 1.7, letterSpacing: 0.4);
+      final layout = CnBookTypesetter.layout(
+        text: '这是一段很长的中文测试正文，用来验证首行精确两字缩进以及非末行逐字两端对齐的效果。\n'
+            '第二段正文同样应该从完全相同的像素坐标开始缩进，绝对不会因为字距拉伸而歪斜。',
+        style: style,
+        maxWidth: 320,
+        textScaler: TextScaler.noScaling,
+        paragraphSpacing: 10,
+        firstLineIndent: true,
+      );
+      expect(layout.lines.length, greaterThanOrEqualTo(4));
+      // 第一段首行与第二段首行缩进像素完全一致
+      final firstParaLine0 = layout.lines.first;
+      expect(firstParaLine0.startX, greaterThan(30));
+      final indentedStarts = layout.lines
+          .where((l) => l.startX > 0)
+          .map((l) => l.startX)
+          .toList();
+      expect(indentedStarts, hasLength(2));
+      expect(indentedStarts[0], closeTo(indentedStarts[1], 0.01));
+
+      // 第一行（非末行）末字右边缘应贴近 maxWidth=320
+      final sumW = firstParaLine0.tokenWidths.reduce((a, b) => a + b);
+      final rightEdge = firstParaLine0.startX +
+          sumW +
+          firstParaLine0.gap * (firstParaLine0.tokens.length - 1);
+      expect(rightEdge, closeTo(320, 1.0));
     });
   });
 }

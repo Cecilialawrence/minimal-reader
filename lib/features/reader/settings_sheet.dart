@@ -78,6 +78,23 @@ Future<void> showReaderSettingsSheet(
                       ),
                       const SizedBox(height: 12),
                       if (section == ReaderSettingsSection.typography) ...[
+                        Text('排版风格', style: labelStyle),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            for (final layout in ReaderLayoutStyle.values)
+                              ChoiceChip(
+                                label: Text(readerLayoutLabel(layout)),
+                                selected: settings.layoutStyle == layout,
+                                onSelected: (_) => update(
+                                  settings.copyWith(layoutStyle: layout),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
                         _stepperRow(
                           label: '字号',
                           value: settings.fontSize.toStringAsFixed(0),
@@ -271,6 +288,11 @@ String readerFontLabel(ReaderFont font) => switch (font) {
       ReaderFont.serif => '经典宋体',
       ReaderFont.light => '轻盈细黑',
       ReaderFont.kai => '优雅楷体',
+    };
+
+String readerLayoutLabel(ReaderLayoutStyle style) => switch (style) {
+      ReaderLayoutStyle.cnBook => '中文书版（静读天下）',
+      ReaderLayoutStyle.lightNovel => '日轻清朗版',
     };
 
 TextStyle readerFontPreviewStyle(ReaderFont font) =>

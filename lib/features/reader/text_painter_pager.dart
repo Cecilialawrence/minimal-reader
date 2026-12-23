@@ -3,6 +3,8 @@ import 'dart:collection';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/reader/paginator.dart';
+import '../../core/reader/reader_settings.dart';
+import 'cn_book_typesetter.dart';
 
 /// 把 TextPainter 作为「高度测量器」注入 [Paginator]，并带轻量 LRU 页缓存。
 ///
@@ -22,12 +24,16 @@ class TextPainterPager {
     required double maxHeight,
     required TextScaler textScaler,
     double paragraphSpacing = 10.0,
+    ReaderLayoutStyle layoutStyle = ReaderLayoutStyle.cnBook,
+    bool firstLineIndent = true,
+    String? chapterTitle,
     TextAlign textAlign = TextAlign.justify,
     String? cacheKey,
   }) {
     final key = cacheKey == null
         ? null
-        : '$cacheKey|${paragraphSpacing.toStringAsFixed(1)}|${textAlign.name}|'
+        : '$cacheKey|${layoutStyle.name}|$firstLineIndent|'
+            '${paragraphSpacing.toStringAsFixed(1)}|${textAlign.name}|'
             '${text.length}|${text.isEmpty ? 0 : text.hashCode}';
     if (key != null) {
       final hit = _cache.remove(key);
@@ -35,6 +41,31 @@ class TextPainterPager {
         _cache[key] = hit;
         return hit;
       }
+    }
+
+    if (layoutStyle == ReaderLayoutStyle.cnBook) {
+      double measureCn(String slice) {
+        if (slice.isEmpty) return 0;
+        return CnBookTypesetter.layout(
+          text: slice,
+          style: style,
+          maxWidth: maxWidth,
+          textScaler: textScaler,
+          paragraphSpacing: paragraphSpacing,
+          firstLineIndent: firstLineIndent,
+          chapterTitle: chapterTitle,
+        ).totalHeight;
+      }
+
+      final pages =
+          Paginator.layout(text, measure: measureCn, maxHeight: maxHeight);
+      if (key != null) {
+        _cache[key] = pages;
+        if (_cache.length > _maxCacheEntries) {
+          _cache.remove(_cache.keys.first);
+        }
+      }
+      return pages;
     }
 
     final painter = TextPainter(
