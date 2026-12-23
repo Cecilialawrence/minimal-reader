@@ -291,7 +291,7 @@ String readerFontLabel(ReaderFont font) => switch (font) {
     };
 
 String readerLayoutLabel(ReaderLayoutStyle style) => switch (style) {
-      ReaderLayoutStyle.cnBook => '中文书版（静读天下）',
+      ReaderLayoutStyle.cnBook => '中文书版',
       ReaderLayoutStyle.lightNovel => '日轻清朗版',
     };
 
